@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import RotatingText from "@/components/RotatingText";
+import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AnthropicWhite } from "@/components/ui/svgs/anthropicWhite";
 import { AnthropicWhiteWordmark } from "@/components/ui/svgs/anthropicWhiteWordmark";
 import { ClaudeAiIcon } from "@/components/ui/svgs/claudeAiIcon";
@@ -249,12 +248,12 @@ const milestoneContent = [
   },
   {
     year: "2026",
-    label: "Agentes",
-    headline: "Razonamiento interactivo y acción",
-    description: "La frontera ya no solo contesta exámenes: mantiene contexto, usa herramientas, verifica hipótesis y coordina subagentes durante tareas largas.",
-    keyModels: ["ARC-AGI-3", "Terminal-Bench"],
-    capabilities: ["Razonamiento interactivo", "Trabajo de larga duración"],
-    impact: "METR (mayo 2026): los agentes frontera completan tareas autónomas de ~17 horas con fiabilidad del 50%.",
+    label: "Descubrimiento",
+    headline: "Una IA refuta una conjetura de 1946",
+    description: "En mayo de 2026, una IA encontró un contraejemplo a la conjetura de Erdős sobre distancias unitarias en el plano. Un equipo de matemáticos verificó la demostración.",
+    keyModels: ["Conjetura de Erdős"],
+    capabilities: ["Razonamiento matemático", "Descubrimiento de contraejemplos"],
+    impact: "Una IA refutó una conjetura de geometría que llevaba 80 años abierta. Un equipo de matemáticos verificó la demostración.",
   },
 ] as const;
 
@@ -277,59 +276,55 @@ const velocityCompanyLogos: Record<
 
 const velocityCompanies = [
   {
+    name: "Cursor",
+    accent: "#2f7df0",
+    accentSoft: "rgba(47,125,240,0.22)",
+    stat: "De superar $1B en 2025 a un ritmo anual estimado de $4.6B en 2026.",
+    metrics: [
+      { label: "Corte", value: "Sep. 2026" },
+      { label: "Dato", value: "Estimado", accent: true },
+    ],
+    bars: [
+      { label: "Nov. 2025", value: "$1B+", amount: 1 },
+      { label: "Sep. 2026", value: "~$4.6B", amount: 4.6, highlight: true },
+    ],
+    comparisons: [
+      { label: "Crocs", value: "$4.04B", amount: 4.04, years: "24 años", founded: "Fundada en 2002" },
+    ],
+  },
+  {
     name: "OpenAI",
     accent: "#a855f7",
     accentSoft: "rgba(168,85,247,0.22)",
-    stat: "De $2B ARR a ~$24B ARR run-rate en tres años.",
+    stat: "De $2B a cerca de $50B en ingresos anualizados en menos de tres años.",
     metrics: [
-      { label: "Valoración", value: "$852B" },
-      { label: "Tiempo", value: "~3 años", accent: true },
+      { label: "Corte", value: "Sep. 2026" },
+      { label: "Dato", value: "Reportado", accent: true },
     ],
     bars: [
-      { label: "2023", value: "$2B ARR", amount: 2 },
-      { label: "2026", value: "~$24B run-rate", amount: 24, highlight: true },
+      { label: "Dic. 2023", value: "$2B", amount: 2 },
+      { label: "Sep. 2026", value: "~$50B", amount: 50, highlight: true },
     ],
     comparisons: [
-      { label: "Nintendo", value: "$12B", amount: 12, years: "137 años", founded: "Fundado en 1889" },
-      { label: "La NFL", value: "$20B", amount: 20, years: "106 años", founded: "Fundada en 1920" },
+      { label: "Nike", value: "$46.4B", amount: 46.4, years: "62 años", founded: "Fundada en 1964" },
     ],
   },
   {
     name: "Anthropic",
     accent: "#00b86b",
     accentSoft: "rgba(0,184,107,0.22)",
-    stat: "Ingresos anualizados comprimidos hacia $45.0B en 2026.",
+    stat: "Pasó de $71B a cerca de $81B en ingresos anualizados en un mes.",
     metrics: [
-      { label: "Valoración", value: "$380B" },
-      { label: "Tiempo", value: "~2 años", accent: true },
+      { label: "Corte", value: "Oct. 2026" },
+      { label: "Dato", value: "Reportado", accent: true },
     ],
     bars: [
       { label: "Jan '23", value: "$0", amount: 0 },
-      { label: "Jan '24", value: "$100M+", amount: 0.1 },
       { label: "Jan '25", value: "$1B+", amount: 1 },
-      { label: "2026", value: "$45.0B", amount: 45, highlight: true },
+      { label: "Oct. 2026", value: "~$81B", amount: 81, highlight: true },
     ],
     comparisons: [
-      { label: "Hilton Hotels", value: "$11B", amount: 11, years: "105 años", founded: "Fundado en 1919" },
-      { label: "Spotify", value: "$15B", amount: 15, years: "20 años", founded: "Fundado en 2006" },
-    ],
-  },
-  {
-    name: "Cursor",
-    accent: "#2f7df0",
-    accentSoft: "rgba(47,125,240,0.22)",
-    stat: "De editor emergente a $2.1B+ ARR en menos de un ciclo presupuestal.",
-    metrics: [
-      { label: "Valoración", value: "$29.3B" },
-      { label: "Tiempo", value: "~2 años", accent: true },
-    ],
-    bars: [
-      { label: "Early '23", value: "Nace", amount: 0 },
-      { label: "2026", value: "$2.1B+ ARR", amount: 2.1, highlight: true },
-    ],
-    comparisons: [
-      { label: "The Economist", value: "$400M", amount: 0.4, years: "183 años", founded: "Fundado en 1843" },
-      { label: "FC Barcelona", value: "$1B", amount: 1, years: "127 años", founded: "Fundado en 1899" },
+      { label: "Coca-Cola", value: "$47.9B", amount: 47.9, years: "134 años", founded: "Fundada en 1892" },
     ],
   },
 ];
@@ -621,11 +616,11 @@ function VelocityChart({ companyIndex }: { companyIndex: number }) {
           <div className="absolute right-2 top-0 flex items-center gap-9 font-mono text-sm tracking-[0.18em] text-white/48">
             <div className="flex items-center gap-2.5">
               <span className="h-3 w-3 rounded-full" style={{ backgroundColor: company.accent }} />
-              <span>ARR / ADOPCIÓN</span>
+              <span>INGRESOS ANUALIZADOS</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="h-3 w-3 rounded-full bg-[#d39518]" />
-              <span>EMPRESAS TRADICIONALES</span>
+              <span>INGRESOS ANUALES</span>
             </div>
           </div>
 
@@ -724,7 +719,7 @@ function VelocityChart({ companyIndex }: { companyIndex: number }) {
 
 const agentDomainUsage = [
   { label: "Desarrollo de Software", value: 49.7, highlight: true },
-  { label: "Automatización Back-office", value: 9.1 },
+  { label: "back-office", value: 9.1 },
   { label: "Otros", value: 7.1 },
   { label: "Marketing y Copywriting", value: 4.4 },
   { label: "Ventas y CRM", value: 4.3 },
@@ -1222,6 +1217,59 @@ export function Slide4AgentDomains() {
   );
 }
 
+export function Slide4MexicoAiAdoption() {
+  const reduceMotion = useReducedMotion();
+  const ease = [0.16, 1, 0.3, 1] as const;
+  const consolidatedAdoption = 13;
+
+  return (
+    <SlideFrame atmosphere="flat" className="!bg-[#181a1e]">
+      <div className="flex h-full min-h-0 flex-col gap-5">
+        <h2 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-none tracking-[-0.075em]">
+          Agentes de IA en la operación
+        </h2>
+
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#0e1217]/50 px-8 py-6 shadow-2xl backdrop-blur-md">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_85%)]" />
+
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, ease }}
+            className="relative whitespace-nowrap font-display text-[clamp(3.25rem,10vw,9.5rem)] font-bold leading-[0.9] tracking-[-0.085em] text-white"
+          >
+            <span className="text-[#00d681]">{consolidatedAdoption}</span>%
+          </motion.p>
+
+          <div aria-hidden className="relative mt-[clamp(1rem,4vh,2.25rem)] h-[clamp(0.75rem,3vh,1.75rem)] w-full max-w-[42rem] rounded-full border border-white/10 bg-white/[0.06]">
+            <motion.div
+              initial={reduceMotion ? false : { scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.65, delay: reduceMotion ? 0 : 0.35, ease }}
+              className="h-full origin-left rounded-full bg-gradient-to-r from-[#008a52] to-[#00d681] shadow-[0_0_24px_rgba(0,214,129,0.24)]"
+              style={{ width: `${consolidatedAdoption}%` }}
+            />
+          </div>
+
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: reduceMotion ? 0 : 0.42, ease }}
+            className="relative mt-[clamp(1rem,4vh,2.25rem)] max-w-[38rem] text-center text-[clamp(1.125rem,2.6vw,2rem)] font-medium leading-snug tracking-[-0.035em] text-white/78"
+          >
+            de los encuestados en México reportó que su empresa ya{" "}
+            <strong className="font-semibold text-[#00d681]">integra agentes de IA</strong>.
+          </motion.p>
+        </div>
+
+        <p className="font-mono text-xs tracking-wide text-white/55">
+          Work:InProgress 2026 · IDC y Provokers para Google Workspace · México, n = 650
+        </p>
+      </div>
+    </SlideFrame>
+  );
+}
+
 export function Slide6EntrenaIntro() {
   const titleWords = ["¿Cómo", "se", "entrena", "la", "IA?"] as const;
 
@@ -1293,7 +1341,9 @@ const muskAlgorithmSteps = [
 export const MUSK_ALGORITHM_STEP_COUNT = muskAlgorithmSteps.length;
 
 export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: number }) {
+  const reduceMotion = useReducedMotion();
   const revealedCount = muskStepIndex;
+  const allStepsRevealed = revealedCount === MUSK_ALGORITHM_STEP_COUNT;
 
   return (
     <SlideFrame atmosphere="flat" className="!bg-[#181a1e]">
@@ -1311,6 +1361,8 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
           {muskAlgorithmSteps.map((step, index) => {
             const isVisible = index < revealedCount;
             const isLatest = index === revealedCount - 1;
+            const hasAiSticker = allStepsRevealed && index >= MUSK_ALGORITHM_STEP_COUNT - 3;
+            const isHighlighted = isLatest || hasAiSticker;
 
             return (
               <li key={step} className="relative">
@@ -1324,7 +1376,7 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   className={`flex items-baseline gap-6 rounded-[1.75rem] border px-8 py-6 transition-colors duration-500 ${
                     isVisible
-                      ? isLatest
+                      ? isHighlighted
                         ? "border-[#00b86b]/45 bg-[#00b86b]/10"
                         : "border-white/10 bg-white/[0.04]"
                       : "pointer-events-none border-transparent bg-transparent"
@@ -1333,7 +1385,7 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                 >
                   <span
                     className={`font-mono text-[1.35rem] font-bold tracking-[0.12em] transition-colors duration-500 ${
-                      isVisible ? (isLatest ? "text-[#00ff87]" : "text-white/35") : "text-transparent"
+                      isVisible ? (isHighlighted ? "text-[#00ff87]" : "text-white/35") : "text-transparent"
                     }`}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -1345,6 +1397,20 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                   >
                     {step}
                   </p>
+                  {hasAiSticker && (
+                    <motion.span
+                      initial={reduceMotion ? false : { opacity: 0, scale: 0.82, y: 5, rotate: 3 }}
+                      animate={{ opacity: 1, scale: 1, y: 0, rotate: -5 }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.35,
+                        delay: reduceMotion ? 0 : 0.48 + (index - (MUSK_ALGORITHM_STEP_COUNT - 3)) * 0.07,
+                        ease: [0.16, 1, 0.3, 1],
+                      }}
+                      className="ml-auto shrink-0 self-center rounded-lg bg-[#00d681] px-4 py-1.5 font-mono text-lg font-black tracking-wider text-[#0a0f0c] shadow-[0_0_18px_rgba(0,214,129,0.2)]"
+                    >
+                      AI
+                    </motion.span>
+                  )}
                 </motion.div>
               </li>
             );
@@ -1537,7 +1603,7 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
               </li>
               <li className="flex items-center gap-3">
                 <BulletIcon color="text-cyan-400" />
-                <span className={bulletText}>Aprendizaje Supervisado</span>
+                <span className={bulletText}>Aprendizaje supervisado y autojuego</span>
               </li>
               <li className="flex items-center gap-3">
                 <BulletIcon color="text-cyan-400" />
@@ -1546,13 +1612,13 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
             </ul>
           </div>
 
-          {/* AlphaZero — black until reveal */}
+          {/* AlphaGo Zero */}
           {!isAlphaZeroRevealed ? (
             <button
               type="button"
               onClick={onRevealAlphaZero}
               className="h-full min-h-0 rounded-[2rem] bg-[#070908] cursor-pointer border-0 p-0"
-              aria-label="Revelar AlphaZero"
+              aria-label="Revelar AlphaGo Zero"
             />
           ) : (
             <motion.div
@@ -1561,7 +1627,7 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
               transition={{ duration: 0.5, ease: "easeOut" }}
               className={`${cardShell} border-fuchsia-500/20 bg-[#181122]/50 shadow-[0_0_50px_rgba(217,70,239,0.05)]`}
             >
-              <h3 className="shrink-0 text-3xl font-display font-bold text-white tracking-tight">AlphaZero</h3>
+              <h3 className="shrink-0 text-3xl font-display font-bold text-white tracking-tight">AlphaGo Zero</h3>
 
               <div className={`${visualShell} border border-fuchsia-500/10 bg-[#0d0717]/60`}>
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(217,70,239,0.06),transparent_65%)] pointer-events-none" />
@@ -1620,12 +1686,168 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
   );
 }
 
+export function Slide6SelfPlayResult() {
+  const reduceMotion = useReducedMotion();
+  const ease = [0.16, 1, 0.3, 1] as const;
+
+  return (
+    <SlideFrame>
+      <div className="flex h-full min-h-0 flex-col gap-5">
+        <h2 className="shrink-0 font-display text-[clamp(2rem,4.2vw,3.2rem)] font-semibold leading-none tracking-[-0.075em]">
+          Tres días de autojuego
+        </h2>
+
+        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(1.25rem,5vh,3.5rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-[#0e1217]/50 px-5 py-6 shadow-2xl backdrop-blur-md">
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_38%_50%,rgba(217,70,239,0.12),transparent_65%)]" />
+
+          <motion.div
+            initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ delay: reduceMotion ? 0 : 0.18, duration: reduceMotion ? 0 : 0.68, ease }}
+            className="relative grid w-full max-w-[50rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto] items-center justify-items-center gap-x-2 gap-y-5 text-center sm:gap-x-6"
+          >
+            <p className="font-display text-[clamp(4rem,15vw,14rem)] font-bold leading-[0.82] tracking-[-0.085em] text-fuchsia-300">100</p>
+            <span aria-hidden className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none text-white/35">–</span>
+            <p className="font-display text-[clamp(4rem,15vw,14rem)] font-bold leading-[0.82] tracking-[-0.085em] text-white">0</p>
+            <p className="font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-fuchsia-200">AlphaGo Zero</p>
+            <p className="col-start-3 font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-cyan-100">AlphaGo Lee</p>
+          </motion.div>
+
+          <motion.p
+            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: reduceMotion ? 0 : 0.55, duration: reduceMotion ? 0 : 0.5, ease }}
+            className="relative max-w-[35rem] text-center text-[clamp(1rem,2.35vw,1.8rem)] font-medium leading-snug tracking-tight text-white/75"
+          >
+            AlphaGo Zero venció al sistema que había derrotado al campeón Lee Sedol.
+          </motion.p>
+        </div>
+      </div>
+    </SlideFrame>
+  );
+}
+
+export function Slide6HumanFeedback({
+  isHumanFeedbackRevealed = false,
+}: {
+  isHumanFeedbackRevealed?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const ease = [0.16, 1, 0.3, 1] as const;
+  const revealTransition = { duration: reduceMotion ? 0 : 0.48, ease };
+
+  return (
+    <SlideFrame atmosphere="minimal" fullBleed>
+      <div className="relative flex h-full min-h-0 flex-col justify-center gap-[clamp(1.25rem,4.5vh,4rem)] overflow-hidden px-[clamp(1.5rem,8vw,10rem)] py-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_60%,rgba(0,184,107,0.14),transparent_58%)]" />
+
+        <header className="relative">
+          <p className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#00d681]">RLHF</p>
+          <h2 className="font-display text-[clamp(2.5rem,7vw,8rem)] font-semibold leading-[0.95] tracking-[-0.075em] text-[#f7f8f3]">
+            «¿Dónde está mi pedido?»
+          </h2>
+        </header>
+
+        <div className="relative grid grid-cols-2 gap-[clamp(1rem,5vw,6rem)] border-y border-white/15 py-[clamp(1rem,3.75vh,3rem)]">
+          <motion.div
+            animate={{ opacity: isHumanFeedbackRevealed ? 0.37 : 1 }}
+            transition={revealTransition}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <p className="font-mono text-[clamp(0.8rem,1.35vw,1.25rem)] font-semibold tracking-wider text-white/55">A</p>
+            <p className="max-w-[22ch] font-display text-[clamp(1.25rem,3.3vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.05em]">
+              Su solicitud está en proceso.
+            </p>
+          </motion.div>
+
+          <motion.div
+            animate={{ color: isHumanFeedbackRevealed ? "#66e5a4" : "#f7f8f3" }}
+            transition={revealTransition}
+            className="flex min-w-0 flex-col gap-3"
+          >
+            <p className={`font-mono text-[clamp(0.8rem,1.35vw,1.25rem)] font-semibold tracking-wider ${isHumanFeedbackRevealed ? "text-[#66e5a4]" : "text-white/55"}`}>B</p>
+            <p className="max-w-[22ch] font-display text-[clamp(1.25rem,3.3vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.05em]">
+              Tu pedido llega mañana. Te aviso en cuanto salga.
+            </p>
+          </motion.div>
+        </div>
+
+        <div className="relative min-h-[2.8em] font-display text-[clamp(1.2rem,2.7vw,3rem)] font-semibold leading-tight tracking-[-0.04em]">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p
+              key={isHumanFeedbackRevealed ? "lesson" : "question"}
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduceMotion ? 0 : -6, transition: { duration: reduceMotion ? 0 : 0.15 } }}
+              transition={revealTransition}
+              className={isHumanFeedbackRevealed ? "text-white" : "text-white/65"}
+            >
+              {isHumanFeedbackRevealed ? (
+                <>Así aprende la IA <span className="text-[#66e5a4]">qué respuestas preferimos.</span></>
+              ) : (
+                "Dos respuestas de la IA. ¿Cuál enviarías?"
+              )}
+            </motion.p>
+          </AnimatePresence>
+        </div>
+      </div>
+    </SlideFrame>
+  );
+}
+
 interface StackTransitionSlideProps {
   isFalsoStackTitleRevealed?: boolean;
   isStackTransitioning?: boolean;
 }
 
 const STACK_TITLE_EASE = [0.16, 1, 0.3, 1] as const;
+
+function StackQuestionTitle({
+  showRelevanceQuestion,
+  markerActive,
+  animate = true,
+}: {
+  showRelevanceQuestion: boolean;
+  markerActive: boolean;
+  animate?: boolean;
+}) {
+  const reduceMotion = useReducedMotion();
+  const shouldAnimate = animate && !reduceMotion;
+
+  return (
+    <motion.h2
+      initial={shouldAnimate ? { opacity: 0, y: 22, filter: "blur(10px)" } : false}
+      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+      exit={shouldAnimate ? { opacity: 0, y: -14, filter: "blur(8px)", transition: { duration: 0.24 } } : undefined}
+      transition={{ duration: shouldAnimate ? 0.52 : 0, ease: STACK_TITLE_EASE }}
+      className="text-center font-display text-[clamp(2.8rem,7.5vw,8.5rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
+    >
+      {showRelevanceQuestion ? (
+        <>
+          <span className="block">Lo que sigue</span>{" "}
+          <span className="block">
+            en{" "}
+            <span className="relative inline-block">
+              <StackTitleMarker animate={shouldAnimate} />
+              <span className="relative">tus manos</span>
+            </span>
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="block">¿Y si la IA puede</span>{" "}
+          <span className="block">
+            hacer{" "}
+            <span className="relative inline-block">
+              <StackTitleMarker active={markerActive} animate={shouldAnimate} />
+              <span className="relative">mi trabajo</span>
+            </span>?
+          </span>
+        </>
+      )}
+    </motion.h2>
+  );
+}
 
 export function Slide7Trap({
   isFalsoStackTitleRevealed = false,
@@ -1671,11 +1893,6 @@ export function Slide7Trap({
     { Icon: XaiDark, label: "xAI", positionClassName: "left-[22%] top-[20%]", rotateClassName: "-rotate-6", iconClassName: "h-9 w-9", tileClassName: "p-4", floatDuration: "7s", floatDelay: "-0.8s", floatVariant: "alt", appearIndex: 3 },
     { Icon: Cohere, label: "Cohere", positionClassName: "right-[26%] bottom-[4%]", rotateClassName: "rotate-12", iconClassName: "h-9 w-9", tileClassName: "p-4", floatDuration: "7.6s", floatDelay: "-3.6s", floatVariant: "alt", appearIndex: 11 },
   ];
-
-  const titleWordTransition = {
-    duration: 1.05,
-    ease: STACK_TITLE_EASE,
-  } as const;
 
   return (
     <SlideFrame atmosphere="flat" fullBleed>
@@ -1765,58 +1982,17 @@ export function Slide7Trap({
             ))}
           </div>
 
-          {isFalsoStackTitleRevealed ? (
-            <div className="relative z-10 flex items-center justify-center px-8">
-              <h2 className="flex items-baseline gap-[0.18em] text-[8.5rem] font-display font-semibold leading-[0.9] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
-                <motion.span
-                  initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ ...titleWordTransition, delay: 0.08 }}
-                >
-                  El
-                </motion.span>
-                <span
-                  className="relative inline-flex justify-center overflow-hidden whitespace-nowrap transition-[width] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
-                  style={{ width: isStackTransitioning ? "4.75em" : "2.45em" }}
-                >
-                  <StackTitleMarker active={markerActive} />
-                  {isStackTransitioning ? (
-                    <RotatingText
-                      texts={["verdadero"]}
-                      auto={false}
-                      loop={false}
-                      splitBy="characters"
-                      staggerDuration={0.014}
-                      staggerFrom="center"
-                      mainClassName="relative inline-flex justify-center overflow-hidden"
-                      splitLevelClassName="inline-flex"
-                      elementLevelClassName="will-change-transform"
-                      transition={{ type: "spring", damping: 28, stiffness: 320, mass: 0.45 }}
-                      initial={{ y: "78%", opacity: 0, filter: "blur(8px)" }}
-                      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
-                      exit={{ y: "-78%", opacity: 0, filter: "blur(8px)" }}
-                    />
-                  ) : (
-                    <motion.span
-                      className="relative"
-                      initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
-                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                      transition={{ ...titleWordTransition, delay: 0.28 }}
-                    >
-                      falso
-                    </motion.span>
-                  )}
-                </span>
-                <motion.span
-                  initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ ...titleWordTransition, delay: 0.48 }}
-                >
-                  stack
-                </motion.span>
-              </h2>
+          {isFalsoStackTitleRevealed && (
+            <div className="relative z-10">
+              <AnimatePresence mode="wait">
+                <StackQuestionTitle
+                  key={isStackTransitioning ? "relevance" : "replacement"}
+                  showRelevanceQuestion={isStackTransitioning}
+                  markerActive={markerActive}
+                />
+              </AnimatePresence>
             </div>
-          ) : null}
+          )}
         </div>
       </div>
     </SlideFrame>
@@ -1824,16 +2000,6 @@ export function Slide7Trap({
 }
 
 export function Slide8Pivot() {
-  const [showHabilidades, setShowHabilidades] = useState(false);
-
-  useEffect(() => {
-    const habilidadesTimer = window.setTimeout(() => setShowHabilidades(true), 80);
-
-    return () => {
-      window.clearTimeout(habilidadesTimer);
-    };
-  }, []);
-
   return (
     <SlideFrame atmosphere="flat" fullBleed>
       <div className="relative h-full min-h-0">
@@ -1854,29 +2020,7 @@ export function Slide8Pivot() {
         </div>
 
         <div className="relative z-10 flex h-full min-h-0 flex-col items-center justify-center px-14 py-10">
-          <div className="flex flex-col items-center text-center">
-            <h2 className="flex items-baseline gap-[0.18em] text-[8.5rem] font-display font-semibold leading-[0.9] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
-              <span>El</span>
-              <span className="relative inline-flex w-[4.75em] justify-center whitespace-nowrap">
-                <StackTitleMarker animate={false} />
-                <span className="relative">verdadero</span>
-              </span>
-              <span>stack</span>
-            </h2>
-
-            <div
-              className={`grid transition-[grid-template-rows,margin-top,opacity,transform,filter] duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[grid-template-rows,transform,opacity] ${
-                showHabilidades ? "mt-10 translate-y-0 opacity-100 blur-0" : "mt-0 translate-y-4 opacity-0 blur-sm"
-              }`}
-              style={{ gridTemplateRows: showHabilidades ? "1fr" : "0fr" }}
-            >
-              <div className="min-h-0 overflow-hidden">
-                <p className="whitespace-nowrap font-mono text-[2.35rem] font-bold uppercase leading-none text-[#00b86b] drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]">
-                  habilidades humanas
-                </p>
-              </div>
-            </div>
-          </div>
+          <StackQuestionTitle showRelevanceQuestion markerActive animate={false} />
         </div>
       </div>
     </SlideFrame>

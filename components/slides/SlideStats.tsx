@@ -96,7 +96,7 @@ export function SlideStats() {
           </div>
 
           <div className="flex justify-between items-center text-[10px] font-mono text-zinc-500 uppercase tracking-widest border-t border-zinc-200/50 pt-4">
-            <span>Walmart MegaKeynote Infrastructure © 2026</span>
+            <span>Samsara MegaKeynote Infrastructure © 2026</span>
             <span>Secured Node Stack</span>
           </div>
         </div>

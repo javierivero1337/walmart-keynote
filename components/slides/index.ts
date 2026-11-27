@@ -7,10 +7,13 @@ import {
   Slide4Curve,
   Slide4Futuro,
   Slide4AgentDomains,
+  Slide4MexicoAiAdoption,
   Slide5Velocity,
   Slide5MuskAlgorithm,
   Slide6EntrenaIntro,
   Slide6Paradox,
+  Slide6SelfPlayResult,
+  Slide6HumanFeedback,
   Slide7Trap,
   Slide8Pivot,
   Slide9Curiosity,
@@ -31,6 +34,7 @@ export interface SlideRuntimeProps {
   onRevealSynthesisSubtext?: () => void;
   isAlphaZeroRevealed?: boolean;
   onRevealAlphaZero?: () => void;
+  isHumanFeedbackRevealed?: boolean;
   curveMilestoneIndex?: number;
   velocityCompanyIndex?: number;
   onSelectVelocityCompany?: (index: number) => void;
@@ -48,10 +52,13 @@ export const SLIDE_COMPONENTS: Record<string, ComponentType<SlideRuntimeProps>> 
   slide_4_curve: Slide4Curve,
   slide_4_futuro: Slide4Futuro,
   slide_4_agent_domains: Slide4AgentDomains,
+  slide_4_mexico_ai_adoption: Slide4MexicoAiAdoption,
   slide_5_velocity: Slide5Velocity,
   slide_5_musk_algorithm: Slide5MuskAlgorithm,
   slide_6_entrena_intro: Slide6EntrenaIntro,
   slide_6_paradox: Slide6Paradox,
+  slide_6_self_play_result: Slide6SelfPlayResult,
+  slide_6_human_feedback: Slide6HumanFeedback,
   slide_7_trap: Slide7Trap,
   slide_8_pivot: Slide8Pivot,
   slide_9_curiosity: Slide9Curiosity,
@@ -69,10 +76,13 @@ export {
   Slide4Curve,
   Slide4Futuro,
   Slide4AgentDomains,
+  Slide4MexicoAiAdoption,
   Slide5Velocity,
   Slide5MuskAlgorithm,
   Slide6EntrenaIntro,
   Slide6Paradox,
+  Slide6SelfPlayResult,
+  Slide6HumanFeedback,
   Slide7Trap,
   Slide8Pivot,
   Slide9Curiosity,

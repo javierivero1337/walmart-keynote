@@ -19,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Walmart MegaKeynote",
+  title: "Samsara MegaKeynote",
   description: "Interactive keynote presentation deck for the Intelligence Model platform.",
 };
 

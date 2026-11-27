@@ -51,6 +51,7 @@ export default function SlideDeck({
   const [isStackTransitionPending, setIsStackTransitionPending] = useState(false);
   const [isSynthesisSubtextVisible, setIsSynthesisSubtextVisible] = useState(false);
   const [isAlphaZeroRevealed, setIsAlphaZeroRevealed] = useState(false);
+  const [isHumanFeedbackRevealed, setIsHumanFeedbackRevealed] = useState(false);
   const [isOutroCollapsed, setIsOutroCollapsed] = useState(false);
   const [curveMilestoneIndex, setCurveMilestoneIndex] = useState(0);
   const [velocityCompanyIndex, setVelocityCompanyIndex] = useState(0);
@@ -70,6 +71,7 @@ export default function SlideDeck({
       setIsStackTransitionPending(false);
       setIsSynthesisSubtextVisible(false);
       setIsAlphaZeroRevealed(false);
+      setIsHumanFeedbackRevealed(false);
       setIsOutroCollapsed(false);
       setCurveMilestoneIndex(0);
       setVelocityCompanyIndex(0);
@@ -84,6 +86,11 @@ export default function SlideDeck({
   const nextSlide = useCallback(() => {
     if (currentSlide.id === "slide_6_paradox" && !isAlphaZeroRevealed) {
       setIsAlphaZeroRevealed(true);
+      return;
+    }
+
+    if (currentSlide.id === "slide_6_human_feedback" && !isHumanFeedbackRevealed) {
+      setIsHumanFeedbackRevealed(true);
       return;
     }
 
@@ -134,9 +141,14 @@ export default function SlideDeck({
     }
 
     changeSlide(current < slides.length - 1 ? current + 1 : 0);
-  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isAlphaZeroRevealed, isFalsoStackTitleRevealed, isHumanSkillBulletsRevealed, isStackTransitionPending, isSynthesisSubtextVisible, isOutroCollapsed, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
+  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isAlphaZeroRevealed, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isStackTransitionPending, isSynthesisSubtextVisible, isOutroCollapsed, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
 
   const prevSlide = useCallback(() => {
+    if (currentSlide.id === "slide_6_human_feedback" && isHumanFeedbackRevealed) {
+      setIsHumanFeedbackRevealed(false);
+      return;
+    }
+
     if (currentSlide.id === "slide_13_outro" && isOutroCollapsed) {
       setIsOutroCollapsed(false);
       return;
@@ -179,7 +191,7 @@ export default function SlideDeck({
     }
 
     changeSlide(current > 0 ? current - 1 : slides.length - 1);
-  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isFalsoStackTitleRevealed, isHumanSkillBulletsRevealed, isOutroCollapsed, isStackTransitionPending, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
+  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isOutroCollapsed, isStackTransitionPending, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -381,6 +393,7 @@ export default function SlideDeck({
                     currentSlide.id === "slide_6_paradox" && isAlphaZeroRevealed
                   }
                   onRevealAlphaZero={() => setIsAlphaZeroRevealed(true)}
+                  isHumanFeedbackRevealed={currentSlide.id === "slide_6_human_feedback" && isHumanFeedbackRevealed}
                   curveMilestoneIndex={
                     currentSlide.id === "slide_4_curve" ? curveMilestoneIndex : undefined
                   }
