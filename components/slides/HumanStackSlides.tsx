@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { AgentTerminalDemo } from "./AgentTerminalDemo";
+import { ImprovementLoopVisual } from "./ImprovementLoopVisual";
 import { AnthropicWhite } from "@/components/ui/svgs/anthropicWhite";
 import { AnthropicWhiteWordmark } from "@/components/ui/svgs/anthropicWhiteWordmark";
 import { ClaudeAiIcon } from "@/components/ui/svgs/claudeAiIcon";
@@ -253,7 +255,7 @@ const milestoneContent = [
     description: "En mayo de 2026, una IA encontró un contraejemplo a la conjetura de Erdős sobre distancias unitarias en el plano. Un equipo de matemáticos verificó la demostración.",
     keyModels: ["Conjetura de Erdős"],
     capabilities: ["Razonamiento matemático", "Descubrimiento de contraejemplos"],
-    impact: "Una IA refutó una conjetura de geometría que llevaba 80 años abierta. Un equipo de matemáticos verificó la demostración.",
+    impact: "Una IA refutó la conjetura de Erdős sobre distancias unitarias en el plano, abierta durante 80 años. Un equipo de matemáticos verificó la demostración.",
   },
 ] as const;
 
@@ -324,7 +326,7 @@ const velocityCompanies = [
       { label: "Oct. 2026", value: "~$81B", amount: 81, highlight: true },
     ],
     comparisons: [
-      { label: "Coca-Cola", value: "$47.9B", amount: 47.9, years: "134 años", founded: "Fundada en 1892" },
+      { label: "Coca-Cola · 2025", value: "$47.9B", amount: 47.9, years: "134 años", founded: "Fundada en 1892" },
     ],
   },
 ];
@@ -1066,6 +1068,40 @@ export function Slide3Catalyst() {
   );
 }
 
+const normalcyBiasQuotes = [
+  "Acumular papel higiénico parecía de locos.",
+  "Eso solo está sucediendo en China e Italia.",
+  "Es como una gripe fuerte, nada más.",
+  "En dos semanas todo vuelve a la normalidad.",
+  "A nosotros no nos va a tocar tan fuerte.",
+] as const;
+
+export function Slide3NormalcyBias() {
+  return (
+    <SlideFrame fullBleed>
+      <div className="h-full [container-type:size]">
+        <div className="mx-auto grid h-full max-w-[110rem] content-center gap-y-[4cqh] px-[6cqw] py-[6cqh] @min-[850px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[850px]:grid-rows-[1fr_1fr] @min-[850px]:gap-x-[5cqw]">
+          <h2 className="max-w-[12ch] font-display text-[min(9cqw,12cqh)] font-semibold leading-[0.92] tracking-[-0.075em] @min-[850px]:self-end @min-[850px]:text-[min(6.2cqw,13cqh)]">
+            El Sesgo de Normalidad
+          </h2>
+
+          <ul className="divide-y divide-white/12 rounded-[3cqh] border border-white/15 bg-[#101713]/90 px-[3cqw] @min-[850px]:col-start-2 @min-[850px]:row-span-2 @min-[850px]:row-start-1 @min-[850px]:self-center">
+            {normalcyBiasQuotes.map((quote) => (
+              <li key={quote} className="py-[2.35cqh] text-[min(3.4cqw,4.4cqh)] font-medium leading-snug tracking-[-0.025em] text-white/85 @min-[850px]:text-[min(2.25cqw,4.6cqh)]">
+                «{quote}»
+              </li>
+            ))}
+          </ul>
+
+          <p className="border-l-2 border-[#00b86b] pl-[1.6cqw] text-[min(3.7cqw,4.8cqh)] leading-snug tracking-[-0.03em] text-white/80 @min-[850px]:col-start-1 @min-[850px]:row-start-2 @min-[850px]:self-start @min-[850px]:text-[min(2.3cqw,5cqh)]">
+            Pero en <strong className="font-bold text-[#70efaf]">tres semanas</strong>, el mundo cambió y la vida se reorganizó por completo.
+          </p>
+        </div>
+      </div>
+    </SlideFrame>
+  );
+}
+
 export function Slide4CurveIntro() {
   const titleWords = ["La", "curva", "exponencial"] as const;
 
@@ -1134,6 +1170,82 @@ export function Slide4Curve({ curveMilestoneIndex = 0 }: { curveMilestoneIndex?:
           <h2 className="text-[3.9rem] font-display font-semibold leading-none tracking-[-0.075em]">La curva exponencial.</h2>
         </div>
         <CurveChart milestoneIndex={curveMilestoneIndex} />
+      </div>
+    </SlideFrame>
+  );
+}
+
+export type WaterFillStage = "dry" | "rising" | "filled";
+
+export function Slide4WaterRise({
+  waterFillStage = "dry",
+  onWaterFillComplete,
+}: {
+  waterFillStage?: WaterFillStage;
+  onWaterFillComplete?: () => void;
+}) {
+  const reduceMotion = useReducedMotion();
+  const isRising = waterFillStage === "rising";
+  const isFilled = waterFillStage === "filled";
+
+  return (
+    <SlideFrame fullBleed>
+      <div className="relative isolate h-full [container-type:size]">
+        {waterFillStage !== "dry" && (
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute inset-0"
+            initial={reduceMotion ? false : { y: "102%" }}
+            animate={{ y: "-15%" }}
+            transition={{ duration: reduceMotion ? 0 : 2.6, ease: [0.38, 0.12, 0.48, 0.92] }}
+            onAnimationComplete={onWaterFillComplete}
+          >
+            <motion.svg
+              viewBox="0 0 240 28"
+              preserveAspectRatio="none"
+              className="absolute top-0 left-0 h-[12cqh] w-[200%] text-[#48cfc8]"
+              animate={isRising && !reduceMotion ? { x: ["-50%", "0%"] } : undefined}
+              transition={{ duration: 3.4, ease: "linear", repeat: Infinity }}
+            >
+              <path fill="currentColor" d="M0 9 c20 0 20 7 40 7 s20 -12 40 -12 s20 5 40 5 c20 0 20 7 40 7 s20 -12 40 -12 s20 5 40 5 V28 H0 Z" />
+            </motion.svg>
+            <motion.svg
+              viewBox="0 0 240 28"
+              preserveAspectRatio="none"
+              className="absolute top-0 left-0 h-[12cqh] w-[200%] text-[#127586]"
+              animate={isRising && !reduceMotion ? { x: ["0%", "-50%"] } : undefined}
+              transition={{ duration: 4.2, ease: "linear", repeat: Infinity }}
+            >
+              <path fill="currentColor" d="M0 17 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 V28 H0 Z" />
+              <path fill="none" stroke="#82f5de" strokeOpacity="0.7" strokeWidth="0.5" d="M0 17 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4" />
+            </motion.svg>
+            <div className="absolute inset-x-0 top-[calc(12cqh-1px)] bottom-[-16cqh] bg-linear-to-b from-[#127586] via-[#094054] to-[#041c2d]" />
+            <div className="absolute inset-x-0 top-[12cqh] bottom-[-16cqh] bg-[radial-gradient(ellipse_at_50%_0%,rgba(114,255,226,0.22),transparent_65%)]" />
+          </motion.div>
+        )}
+
+        <div className="relative grid h-full place-items-center px-[7cqw] text-center">
+          {isFilled ? (
+            <motion.h2
+              key="filled"
+              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ ease: "easeOut", duration: reduceMotion ? 0 : 0.55 }}
+              className="max-w-[19ch] text-balance font-display text-[min(7.4cqw,13cqh)] font-semibold leading-[0.96] tracking-[-0.07em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
+            >
+              “Fue como darse cuenta de que <span className="text-[#a4f6df]">el agua ya te llega al pecho.</span>”
+            </motion.h2>
+          ) : (
+            <motion.h2
+              key="opening"
+              animate={{ opacity: isRising ? 0 : 1 }}
+              transition={{ delay: isRising && !reduceMotion ? 0.85 : 0, duration: reduceMotion ? 0 : 0.45 }}
+              className="max-w-[17ch] font-display text-[min(10cqw,18cqh)] font-semibold leading-[0.92] tracking-[-0.075em]"
+            >
+              No fue como un <span className="whitespace-nowrap text-[#70efaf]">light switch</span>
+            </motion.h2>
+          )}
+        </div>
       </div>
     </SlideFrame>
   );
@@ -1266,6 +1378,14 @@ export function Slide4MexicoAiAdoption() {
           Work:InProgress 2026 · IDC y Provokers para Google Workspace · México, n = 650
         </p>
       </div>
+    </SlideFrame>
+  );
+}
+
+export function Slide4AgentWorkflow() {
+  return (
+    <SlideFrame fullBleed>
+      <AgentTerminalDemo />
     </SlideFrame>
   );
 }
@@ -1710,17 +1830,8 @@ export function Slide6SelfPlayResult() {
             <span aria-hidden className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none text-white/35">–</span>
             <p className="font-display text-[clamp(4rem,15vw,14rem)] font-bold leading-[0.82] tracking-[-0.085em] text-white">0</p>
             <p className="font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-fuchsia-200">AlphaGo Zero</p>
-            <p className="col-start-3 font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-cyan-100">AlphaGo Lee</p>
+            <p className="col-start-3 font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-cyan-100">AlphaGo</p>
           </motion.div>
-
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: reduceMotion ? 0 : 0.55, duration: reduceMotion ? 0 : 0.5, ease }}
-            className="relative max-w-[35rem] text-center text-[clamp(1rem,2.35vw,1.8rem)] font-medium leading-snug tracking-tight text-white/75"
-          >
-            AlphaGo Zero venció al sistema que había derrotado al campeón Lee Sedol.
-          </motion.p>
         </div>
       </div>
     </SlideFrame>
@@ -1846,6 +1957,49 @@ function StackQuestionTitle({
         </>
       )}
     </motion.h2>
+  );
+}
+
+const improvementStages = [
+  { title: "IA más inteligente", detail: "Modelos con mayor razonamiento" },
+  { title: "Mejor ingeniería", detail: "La IA ayuda a optimizar el código" },
+  { title: "Entrenamiento veloz", detail: "Nuevas arquitecturas aceleran el entrenamiento" },
+] as const;
+
+export function Slide6ImprovementLoop() {
+  const [activeStage, setActiveStage] = useState(0);
+
+  return (
+    <SlideFrame fullBleed atmosphere="flat" className="bg-[#050b09]">
+      <div className="h-full [container-type:size]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_73%_47%,#12382b_0%,#081912_33%,#050b09_68%)] opacity-85" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(174,255,215,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(174,255,215,0.045)_1px,transparent_1px)] bg-[size:6cqw_6cqw] [mask-image:radial-gradient(ellipse_at_75%_50%,black,transparent_73%)]" />
+
+        <div className="relative mx-auto grid h-full w-[90cqw] content-center gap-y-[2.1cqh] py-[4cqh] @min-[850px]:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] @min-[850px]:grid-rows-[auto_auto] @min-[850px]:gap-y-[5cqh]">
+          <h2 className="relative z-10 font-display font-semibold leading-[0.9] tracking-[-0.075em] @min-[850px]:self-end">
+            <span className="mb-[1.6cqh] block font-mono text-[min(2.4cqw,3.2cqh)] leading-none font-semibold tracking-[0.2em] text-[#9af6c7] uppercase @min-[850px]:mb-[2.6cqh] @min-[850px]:text-[min(1.55cqw,3cqh)]">El bucle:</span>
+            <span className="block max-w-[13ch] text-[min(8.5cqw,11cqh)] text-[#f1fff6] @min-[850px]:text-[min(6.25cqw,12.5cqh)]">Explosión de inteligencia</span>
+          </h2>
+
+          <div className="relative h-[min(46cqh,66cqw)] min-w-0 @min-[850px]:col-start-2 @min-[850px]:row-span-2 @min-[850px]:row-start-1 @min-[850px]:h-[88cqh] @min-[850px]:self-center">
+            <ImprovementLoopVisual onStageChange={setActiveStage} />
+          </div>
+
+          <ol className="relative z-10 grid grid-cols-3 gap-[1.5cqw] @min-[850px]:col-start-1 @min-[850px]:row-start-2 @min-[850px]:grid-cols-1 @min-[850px]:gap-[0.8cqh] @min-[850px]:pr-[2cqw]">
+            {improvementStages.map(({ title, detail }, index) => (
+              <li
+                key={title}
+                data-active={activeStage === index}
+                className="group min-w-0 border-t border-white/15 px-[0.8cqw] pt-[1.5cqh] transition-colors duration-700 motion-reduce:transition-none data-[active=true]:border-[#86f6c4]/90 data-[active=true]:bg-[#86f6c4]/8 @min-[850px]:border-t-0 @min-[850px]:border-l-2 @min-[850px]:px-[1.5cqw] @min-[850px]:py-[1.12cqh]"
+              >
+                <h3 className="font-display text-[min(3.25cqw,4.1cqh)] leading-tight font-semibold tracking-[-0.045em] text-[#ebf9f0] transition-colors duration-700 group-data-[active=true]:text-[#a8ffd1] motion-reduce:transition-none @min-[850px]:text-[min(2.3cqw,4.6cqh)]">{title}</h3>
+                <p className="mt-[0.4cqh] text-[min(2.15cqw,2.8cqh)] leading-snug text-[#b4c8bd] @min-[850px]:text-[min(1.52cqw,3cqh)]">{detail}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </SlideFrame>
   );
 }
 
@@ -2334,8 +2488,8 @@ export function Slide13Outro({
   hideCollectiveLogo?: boolean;
 }) {
   return (
-    <SlideFrame tone="dark" atmosphere="animated">
-      <div className="relative h-full w-full min-h-0">
+    <SlideFrame tone="dark" atmosphere="animated" fullBleed>
+      <div className="relative h-full w-full min-h-0 [container-type:size]">
         <AnimatePresence mode="wait">
           {!isOutroCollapsed ? (
             <motion.div
@@ -2348,7 +2502,7 @@ export function Slide13Outro({
                 filter: "blur(16px)",
                 transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } 
               }}
-              className="absolute inset-0 flex h-full min-h-0 items-center justify-center text-center"
+              className="absolute inset-0 flex h-full min-h-0 items-center justify-center px-14 py-10 text-center"
             >
               <div className="mx-auto max-w-[94rem] px-6">
                 <h2 className="animate-subtitle-fade-in text-[6.9rem] font-display font-semibold leading-[0.98] tracking-[-0.075em] text-[#f7f8f3]">
@@ -2384,7 +2538,7 @@ export function Slide13Outro({
                   ease: [0.16, 1, 0.3, 1]
                 } 
               }}
-              className={`absolute inset-0 flex h-full min-h-0 flex-col items-center text-center px-14 py-16 ${
+              className={`absolute inset-0 flex h-full min-h-0 flex-col items-center px-[4cqw] py-[6cqh] text-center ${
                 hideCollectiveLogo ? "justify-center gap-10" : "justify-between"
               }`}
             >
@@ -2393,18 +2547,18 @@ export function Slide13Outro({
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="text-[5.5rem] font-display font-semibold leading-none tracking-[-0.065em] text-[#f7f8f3]"
+                className="font-display text-[min(6cqw,12cqh,5.5rem)] font-semibold leading-none tracking-[-0.065em] text-[#f7f8f3]"
               >
                 ¡Gracias!
               </motion.h2>
 
               {!hideCollectiveLogo ? (
-                <div className="flex min-h-0 flex-1 items-center justify-center px-8">
+                <div className="flex min-h-0 flex-1 items-center justify-center">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.85 }}
                     animate={{ opacity: 0.95, scale: 1 }}
                     transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-full max-w-[38rem]"
+                    className="w-[70cqw]"
                   >
                     <Image
                       src="/assets/collective-logo-white.png"
@@ -2425,22 +2579,79 @@ export function Slide13Outro({
                 transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-center gap-3"
               >
-                <p className="font-mono text-[1.875rem] font-bold uppercase tracking-[0.22em] text-white">
+                <p className="font-mono text-[min(3cqw,5cqh,1.875rem)] font-bold uppercase tracking-[0.22em] text-white">
                   Javier Rivero
                 </p>
                 <a
                   href="http://javierivero.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-[1.5rem] font-medium tracking-[0.18em] text-[#00b86b] transition-colors duration-300 hover:text-[#00ff87]"
+                  className="whitespace-nowrap font-display text-[7.65cqw] font-bold leading-none tracking-[-0.055em] text-[#70efaf] transition-colors duration-300 hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#70efaf]"
                   data-no-advance
                 >
-                  http://javierivero.com
+                  javierivero.com
                 </a>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
+      </div>
+    </SlideFrame>
+  );
+}
+
+export function Slide14CourseOffer() {
+  const catalogUrl = "collectiveacademy.com/cursos-y-bootcamps";
+
+  return (
+    <SlideFrame atmosphere="flat" fullBleed>
+      <div className="h-full [container-type:size]">
+        <div className="mx-auto grid h-full max-w-[180cqh] grid-rows-[minmax(0,1fr)_auto] gap-[3cqh] px-[4cqw] py-[5cqh]">
+          <div className="grid min-h-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-[2cqw]">
+            <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] place-items-center gap-[2cqh] rounded-[3cqh] bg-[#f7f8f3] px-[2cqw] py-[3.5cqh] text-[#0a0f0c]">
+              <p className="text-center font-display text-[min(3.1cqw,6cqh)] font-semibold leading-none tracking-tight">
+                Conoce nuestra oferta
+              </p>
+              <div className="w-[min(34cqw,47cqh)] max-w-full rounded-[1.5cqh] bg-white p-[1.5cqh]">
+                <Image
+                  src="/assets/collective-courses-qr.png"
+                  alt="QR al catálogo de cursos"
+                  width={546}
+                  height={550}
+                  className="h-auto w-full"
+                  unoptimized
+                />
+              </div>
+              <a
+                href={`https://${catalogUrl}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-no-advance
+                className="text-center font-mono text-[min(1.5cqw,2.8cqh)] font-semibold text-[#075f38] underline decoration-[#075f38]/40 underline-offset-[0.5cqh]"
+              >
+                {catalogUrl}
+              </a>
+            </div>
+
+            <div className="flex min-h-0 flex-col items-start justify-center gap-[3.5cqh] rounded-[3cqh] border border-white/10 bg-[#131c17] px-[4cqw] py-[4cqh]">
+              <h2 className="font-display text-[min(6.3cqw,12cqh)] font-semibold leading-[0.95] tracking-[-0.075em]">
+                Invierte en tu desarrollo.
+              </h2>
+              <p className="max-w-[29ch] text-[min(2.4cqw,4.5cqh)] leading-snug text-[#e1e9e3]">
+                Explora nuestra oferta de cursos y bootcamps y desarrolla las habilidades que te llevarán al siguiente nivel.
+              </p>
+              <p className="rounded-full border border-[#70efaf]/50 bg-[#70efaf]/10 px-[1.75cqw] py-[1.2cqh] font-display text-[min(2.1cqw,4.1cqh)] font-semibold leading-tight text-[#a4f6cb]">
+                30% de descuento
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[2cqw] rounded-[2.5cqh] bg-[#a4f6cb] px-[3cqw] py-[2cqh] text-[#0a0f0c]">
+            <p className="font-display text-[min(2.15cqw,4cqh)] font-semibold leading-tight">Cupón 30% OFF</p>
+            <p className="rounded-[1.2cqh] bg-[#0a0f0c] px-[2cqw] py-[0.9cqh] font-mono text-[min(3.2cqw,5.8cqh)] font-bold leading-tight tracking-wide text-[#a4f6cb]">SAMSARA30</p>
+            <p className="text-right text-[min(1.55cqw,2.9cqh)] font-medium leading-tight">Vigente hasta el Junio 2026. No acumulable</p>
+          </div>
+        </div>
       </div>
     </SlideFrame>
   );

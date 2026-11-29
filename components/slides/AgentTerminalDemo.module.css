@@ -1,0 +1,69 @@
+.pixelLoader {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 0.32em);
+  align-items: end;
+  gap: 0.14em;
+  height: 0.78em;
+  color: #9af6c7;
+}
+
+.pixelLoader > span {
+  height: 0.32em;
+  background: currentColor;
+  opacity: 0.38;
+  transform-origin: bottom;
+}
+
+.pixelLoader[data-running="true"] > span {
+  animation: pixel-step 900ms steps(1, end) infinite;
+}
+
+.pixelLoader > span:nth-child(2) {
+  animation-delay: -600ms;
+}
+
+.pixelLoader > span:nth-child(3) {
+  animation-delay: -300ms;
+}
+
+.line {
+  animation: line-arrival 180ms ease-out both;
+}
+
+.progress {
+  appearance: none;
+  overflow: hidden;
+  background: #20332a;
+  border-radius: 2px;
+  color: #9af6c7;
+}
+
+.progress::-webkit-progress-bar {
+  background: #20332a;
+}
+
+.progress::-webkit-progress-value {
+  background: linear-gradient(90deg, #339274, #a8ffd0);
+}
+
+.progress::-moz-progress-bar {
+  background: linear-gradient(90deg, #339274, #a8ffd0);
+}
+
+@keyframes pixel-step {
+  0% { opacity: 0.35; transform: scaleY(1); }
+  33% { opacity: 1; transform: scaleY(2); }
+  66% { opacity: 0.65; transform: scaleY(1); }
+}
+
+@keyframes line-arrival {
+  from { opacity: 0.55; transform: translateY(0.15em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixelLoader[data-running="true"] > span,
+  .line {
+    animation: none;
+  }
+}

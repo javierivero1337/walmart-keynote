@@ -1,10 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useReducedMotion } from "motion/react";
 import { DECK_IMAGE_URLS, SLIDES_CONFIG, type SlideConfig } from "@/lib/slides-config";
 import { preloadDeckImages } from "@/lib/preload-deck-images";
 import { SLIDE_COMPONENTS, type SlideRuntimeProps } from "@/components/slides";
-import { CURVE_MILESTONE_COUNT, MUSK_ALGORITHM_STEP_COUNT, VELOCITY_COMPANY_COUNT } from "@/components/slides/HumanStackSlides";
+import { CURVE_MILESTONE_COUNT, MUSK_ALGORITHM_STEP_COUNT, VELOCITY_COMPANY_COUNT, type WaterFillStage } from "@/components/slides/HumanStackSlides";
+import { LINKBERTO_STEP_COUNT } from "@/components/slides/LinkbertoStory";
 
 const AUTOPLAY_DURATION = 8000;
 const STACK_WORD_TRANSITION_DURATION = 1200;
@@ -54,15 +56,26 @@ export default function SlideDeck({
   const [isHumanFeedbackRevealed, setIsHumanFeedbackRevealed] = useState(false);
   const [isOutroCollapsed, setIsOutroCollapsed] = useState(false);
   const [curveMilestoneIndex, setCurveMilestoneIndex] = useState(0);
+  const [waterFillStage, setWaterFillStage] = useState<WaterFillStage>("dry");
   const [velocityCompanyIndex, setVelocityCompanyIndex] = useState(0);
   const [muskStepIndex, setMuskStepIndex] = useState(0);
+  const [linkbertoStep, setLinkbertoStep] = useState(0);
   const [isHumanSkillBulletsRevealed, setIsHumanSkillBulletsRevealed] = useState(false);
   const [previousSlideId, setPreviousSlideId] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const deckRef = useRef<HTMLDivElement>(null);
 
   const currentSlide = slides[current];
   const ActiveSlide = slideComponents[currentSlide.id];
+
+  const completeWaterFill = useCallback(() => {
+    setWaterFillStage((stage) => stage === "rising" ? "filled" : stage);
+  }, []);
+
+  const approveLinkberto = useCallback(() => {
+    setLinkbertoStep(LINKBERTO_STEP_COUNT - 1);
+  }, []);
 
   const changeSlide = useCallback(
     (nextIndex: number) => {
@@ -74,8 +87,10 @@ export default function SlideDeck({
       setIsHumanFeedbackRevealed(false);
       setIsOutroCollapsed(false);
       setCurveMilestoneIndex(0);
+      setWaterFillStage("dry");
       setVelocityCompanyIndex(0);
       setMuskStepIndex(0);
+      setLinkbertoStep(0);
       setIsHumanSkillBulletsRevealed(false);
       setCurrent(nextIndex);
       setIsGridOpen(false);
@@ -130,6 +145,11 @@ export default function SlideDeck({
       return;
     }
 
+    if (currentSlide.id === "slide_4_water_rise" && waterFillStage !== "filled") {
+      if (waterFillStage === "dry") setWaterFillStage(reduceMotion ? "filled" : "rising");
+      return;
+    }
+
     if (currentSlide.id === "slide_5_velocity" && velocityCompanyIndex < VELOCITY_COMPANY_COUNT - 1) {
       setVelocityCompanyIndex((index) => index + 1);
       return;
@@ -140,8 +160,18 @@ export default function SlideDeck({
       return;
     }
 
+    if (currentSlide.id === "slide_4_linkberto" && linkbertoStep < LINKBERTO_STEP_COUNT - 1) {
+      setLinkbertoStep(linkbertoStep + 1);
+      return;
+    }
+
+    if (currentSlide.id === "slide_4_linkberto_workload" && linkbertoStep === 0) {
+      setLinkbertoStep(1);
+      return;
+    }
+
     changeSlide(current < slides.length - 1 ? current + 1 : 0);
-  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isAlphaZeroRevealed, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isStackTransitionPending, isSynthesisSubtextVisible, isOutroCollapsed, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
+  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isAlphaZeroRevealed, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isStackTransitionPending, isSynthesisSubtextVisible, isOutroCollapsed, linkbertoStep, muskStepIndex, reduceMotion, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex, waterFillStage]);
 
   const prevSlide = useCallback(() => {
     if (currentSlide.id === "slide_6_human_feedback" && isHumanFeedbackRevealed) {
@@ -168,6 +198,11 @@ export default function SlideDeck({
       return;
     }
 
+    if (currentSlide.id === "slide_4_water_rise" && waterFillStage !== "dry") {
+      setWaterFillStage("dry");
+      return;
+    }
+
     if (currentSlide.id === "slide_5_velocity" && velocityCompanyIndex > 0) {
       setVelocityCompanyIndex((index) => index - 1);
       return;
@@ -190,8 +225,18 @@ export default function SlideDeck({
       }
     }
 
+    if (currentSlide.id === "slide_4_linkberto" && linkbertoStep > 0) {
+      setLinkbertoStep(linkbertoStep - 1);
+      return;
+    }
+
+    if (currentSlide.id === "slide_4_linkberto_workload" && linkbertoStep > 0) {
+      setLinkbertoStep(0);
+      return;
+    }
+
     changeSlide(current > 0 ? current - 1 : slides.length - 1);
-  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isOutroCollapsed, isStackTransitionPending, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex]);
+  }, [changeSlide, current, currentSlide.id, curveMilestoneIndex, isFalsoStackTitleRevealed, isHumanFeedbackRevealed, isHumanSkillBulletsRevealed, isOutroCollapsed, isStackTransitionPending, linkbertoStep, muskStepIndex, slideRuntimeProps?.enableHumanSkillBulletReveal, slides.length, velocityCompanyIndex, waterFillStage]);
 
   const goToSlide = useCallback(
     (index: number) => {
@@ -397,6 +442,8 @@ export default function SlideDeck({
                   curveMilestoneIndex={
                     currentSlide.id === "slide_4_curve" ? curveMilestoneIndex : undefined
                   }
+                  waterFillStage={currentSlide.id === "slide_4_water_rise" ? waterFillStage : undefined}
+                  onWaterFillComplete={completeWaterFill}
                   velocityCompanyIndex={
                     currentSlide.id === "slide_5_velocity" ? velocityCompanyIndex : undefined
                   }
@@ -404,6 +451,9 @@ export default function SlideDeck({
                   muskStepIndex={
                     currentSlide.id === "slide_5_musk_algorithm" ? muskStepIndex : undefined
                   }
+                  linkbertoStep={currentSlide.id === "slide_4_linkberto" ? linkbertoStep : undefined}
+                  onApproveLinkberto={approveLinkberto}
+                  showLinkbertoTeam={currentSlide.id === "slide_4_linkberto_workload" && linkbertoStep === 1}
                   isOutroCollapsed={
                     currentSlide.id === "slide_13_outro" && isOutroCollapsed
                   }
