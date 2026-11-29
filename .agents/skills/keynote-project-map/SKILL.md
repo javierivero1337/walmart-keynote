@@ -1,6 +1,6 @@
 ---
 name: keynote-project-map
-description: Maps the Samsara MegaKeynote project structure for AI agents. Use when editing this keynote, adding or reordering slides, changing presenter notes, working with slide assets/themes, or when the user asks how this deck/project is organized.
+description: Maps the Walmart MegaKeynote project structure for AI agents. Use when editing this keynote, adding or reordering slides, changing presenter notes, working with slide assets/themes, or when the user asks how this deck/project is organized.
 ---
 
 # Keynote Project Map
@@ -69,7 +69,7 @@ Use these files as the project brief:
 - `themes/pastel-glass.md`: alternate Pastel Glass theme reference with reusable snippets.
 - `themes/pastel-glass.demo.tsx`: executable example of the Pastel Glass theme as open-slide pages.
 
-When authoring the Samsara keynote, follow the current deck's pastel/glass Tailwind direction unless the user asks to shift toward the darker `styleguide.md` direction or another theme.
+When authoring the Walmart keynote, follow the current deck's pastel/glass Tailwind direction unless the user asks to shift toward the darker `styleguide.md` direction or another theme.
 
 ## open-slide Reference Area
 

@@ -1,4 +1,4 @@
-# Samsara MegaKeynote Light Brand Kit Style Guide
+# Walmart MegaKeynote Light Brand Kit Style Guide
 
 This guide defines the visual system for the current live keynote at `/`. Use it when authoring or refactoring slides so every page feels like one premium product story: a light, cinematic, high-trust presentation about intelligence, human agency, and systems that amplify people.
 

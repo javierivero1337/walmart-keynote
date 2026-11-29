@@ -2,9 +2,8 @@
 
 import Image from "next/image";
 import { useEffect, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
-import { AgentTerminalDemo } from "./AgentTerminalDemo";
-import { ImprovementLoopVisual } from "./ImprovementLoopVisual";
+import { motion, AnimatePresence } from "motion/react";
+import RotatingText from "@/components/RotatingText";
 import { AnthropicWhite } from "@/components/ui/svgs/anthropicWhite";
 import { AnthropicWhiteWordmark } from "@/components/ui/svgs/anthropicWhiteWordmark";
 import { ClaudeAiIcon } from "@/components/ui/svgs/claudeAiIcon";
@@ -250,12 +249,12 @@ const milestoneContent = [
   },
   {
     year: "2026",
-    label: "Descubrimiento",
-    headline: "Una IA refuta una conjetura de 1946",
-    description: "En mayo de 2026, una IA encontró un contraejemplo a la conjetura de Erdős sobre distancias unitarias en el plano. Un equipo de matemáticos verificó la demostración.",
-    keyModels: ["Conjetura de Erdős"],
-    capabilities: ["Razonamiento matemático", "Descubrimiento de contraejemplos"],
-    impact: "Una IA refutó la conjetura de Erdős sobre distancias unitarias en el plano, abierta durante 80 años. Un equipo de matemáticos verificó la demostración.",
+    label: "Agentes",
+    headline: "Razonamiento interactivo y acción",
+    description: "La frontera ya no solo contesta exámenes: mantiene contexto, usa herramientas, verifica hipótesis y coordina subagentes durante tareas largas.",
+    keyModels: ["ARC-AGI-3", "Terminal-Bench"],
+    capabilities: ["Razonamiento interactivo", "Trabajo de larga duración"],
+    impact: "METR (mayo 2026): los agentes frontera completan tareas autónomas de ~17 horas con fiabilidad del 50%.",
   },
 ] as const;
 
@@ -278,55 +277,59 @@ const velocityCompanyLogos: Record<
 
 const velocityCompanies = [
   {
-    name: "Cursor",
-    accent: "#2f7df0",
-    accentSoft: "rgba(47,125,240,0.22)",
-    stat: "De superar $1B en 2025 a un ritmo anual estimado de $4.6B en 2026.",
-    metrics: [
-      { label: "Corte", value: "Sep. 2026" },
-      { label: "Dato", value: "Estimado", accent: true },
-    ],
-    bars: [
-      { label: "Nov. 2025", value: "$1B+", amount: 1 },
-      { label: "Sep. 2026", value: "~$4.6B", amount: 4.6, highlight: true },
-    ],
-    comparisons: [
-      { label: "Crocs", value: "$4.04B", amount: 4.04, years: "24 años", founded: "Fundada en 2002" },
-    ],
-  },
-  {
     name: "OpenAI",
     accent: "#a855f7",
     accentSoft: "rgba(168,85,247,0.22)",
-    stat: "De $2B a cerca de $50B en ingresos anualizados en menos de tres años.",
+    stat: "De $2B ARR a ~$24B ARR run-rate en tres años.",
     metrics: [
-      { label: "Corte", value: "Sep. 2026" },
-      { label: "Dato", value: "Reportado", accent: true },
+      { label: "Valoración", value: "$852B" },
+      { label: "Tiempo", value: "~3 años", accent: true },
     ],
     bars: [
-      { label: "Dic. 2023", value: "$2B", amount: 2 },
-      { label: "Sep. 2026", value: "~$50B", amount: 50, highlight: true },
+      { label: "2023", value: "$2B ARR", amount: 2 },
+      { label: "2026", value: "~$24B run-rate", amount: 24, highlight: true },
     ],
     comparisons: [
-      { label: "Nike", value: "$46.4B", amount: 46.4, years: "62 años", founded: "Fundada en 1964" },
+      { label: "Nintendo", value: "$12B", amount: 12, years: "137 años", founded: "Fundado en 1889" },
+      { label: "La NFL", value: "$20B", amount: 20, years: "106 años", founded: "Fundada en 1920" },
     ],
   },
   {
     name: "Anthropic",
     accent: "#00b86b",
     accentSoft: "rgba(0,184,107,0.22)",
-    stat: "Pasó de $71B a cerca de $81B en ingresos anualizados en un mes.",
+    stat: "Ingresos anualizados comprimidos hacia $45.0B en 2026.",
     metrics: [
-      { label: "Corte", value: "Oct. 2026" },
-      { label: "Dato", value: "Reportado", accent: true },
+      { label: "Valoración", value: "$380B" },
+      { label: "Tiempo", value: "~2 años", accent: true },
     ],
     bars: [
       { label: "Jan '23", value: "$0", amount: 0 },
+      { label: "Jan '24", value: "$100M+", amount: 0.1 },
       { label: "Jan '25", value: "$1B+", amount: 1 },
-      { label: "Oct. 2026", value: "~$81B", amount: 81, highlight: true },
+      { label: "2026", value: "$45.0B", amount: 45, highlight: true },
     ],
     comparisons: [
-      { label: "Coca-Cola · 2025", value: "$47.9B", amount: 47.9, years: "134 años", founded: "Fundada en 1892" },
+      { label: "Hilton Hotels", value: "$11B", amount: 11, years: "105 años", founded: "Fundado en 1919" },
+      { label: "Spotify", value: "$15B", amount: 15, years: "20 años", founded: "Fundado en 2006" },
+    ],
+  },
+  {
+    name: "Cursor",
+    accent: "#2f7df0",
+    accentSoft: "rgba(47,125,240,0.22)",
+    stat: "De editor emergente a $2.1B+ ARR en menos de un ciclo presupuestal.",
+    metrics: [
+      { label: "Valoración", value: "$29.3B" },
+      { label: "Tiempo", value: "~2 años", accent: true },
+    ],
+    bars: [
+      { label: "Early '23", value: "Nace", amount: 0 },
+      { label: "2026", value: "$2.1B+ ARR", amount: 2.1, highlight: true },
+    ],
+    comparisons: [
+      { label: "The Economist", value: "$400M", amount: 0.4, years: "183 años", founded: "Fundado en 1843" },
+      { label: "FC Barcelona", value: "$1B", amount: 1, years: "127 años", founded: "Fundado en 1899" },
     ],
   },
 ];
@@ -618,11 +621,11 @@ function VelocityChart({ companyIndex }: { companyIndex: number }) {
           <div className="absolute right-2 top-0 flex items-center gap-9 font-mono text-sm tracking-[0.18em] text-white/48">
             <div className="flex items-center gap-2.5">
               <span className="h-3 w-3 rounded-full" style={{ backgroundColor: company.accent }} />
-              <span>INGRESOS ANUALIZADOS</span>
+              <span>ARR / ADOPCIÓN</span>
             </div>
             <div className="flex items-center gap-2.5">
               <span className="h-3 w-3 rounded-full bg-[#d39518]" />
-              <span>INGRESOS ANUALES</span>
+              <span>EMPRESAS TRADICIONALES</span>
             </div>
           </div>
 
@@ -721,7 +724,7 @@ function VelocityChart({ companyIndex }: { companyIndex: number }) {
 
 const agentDomainUsage = [
   { label: "Desarrollo de Software", value: 49.7, highlight: true },
-  { label: "back-office", value: 9.1 },
+  { label: "Automatización Back-office", value: 9.1 },
   { label: "Otros", value: 7.1 },
   { label: "Marketing y Copywriting", value: 4.4 },
   { label: "Ventas y CRM", value: 4.3 },
@@ -1068,40 +1071,6 @@ export function Slide3Catalyst() {
   );
 }
 
-const normalcyBiasQuotes = [
-  "Acumular papel higiénico parecía de locos.",
-  "Eso solo está sucediendo en China e Italia.",
-  "Es como una gripe fuerte, nada más.",
-  "En dos semanas todo vuelve a la normalidad.",
-  "A nosotros no nos va a tocar tan fuerte.",
-] as const;
-
-export function Slide3NormalcyBias() {
-  return (
-    <SlideFrame fullBleed>
-      <div className="h-full [container-type:size]">
-        <div className="mx-auto grid h-full max-w-[110rem] content-center gap-y-[4cqh] px-[6cqw] py-[6cqh] @min-[850px]:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] @min-[850px]:grid-rows-[1fr_1fr] @min-[850px]:gap-x-[5cqw]">
-          <h2 className="max-w-[12ch] font-display text-[min(9cqw,12cqh)] font-semibold leading-[0.92] tracking-[-0.075em] @min-[850px]:self-end @min-[850px]:text-[min(6.2cqw,13cqh)]">
-            El Sesgo de Normalidad
-          </h2>
-
-          <ul className="divide-y divide-white/12 rounded-[3cqh] border border-white/15 bg-[#101713]/90 px-[3cqw] @min-[850px]:col-start-2 @min-[850px]:row-span-2 @min-[850px]:row-start-1 @min-[850px]:self-center">
-            {normalcyBiasQuotes.map((quote) => (
-              <li key={quote} className="py-[2.35cqh] text-[min(3.4cqw,4.4cqh)] font-medium leading-snug tracking-[-0.025em] text-white/85 @min-[850px]:text-[min(2.25cqw,4.6cqh)]">
-                «{quote}»
-              </li>
-            ))}
-          </ul>
-
-          <p className="border-l-2 border-[#00b86b] pl-[1.6cqw] text-[min(3.7cqw,4.8cqh)] leading-snug tracking-[-0.03em] text-white/80 @min-[850px]:col-start-1 @min-[850px]:row-start-2 @min-[850px]:self-start @min-[850px]:text-[min(2.3cqw,5cqh)]">
-            Pero en <strong className="font-bold text-[#70efaf]">tres semanas</strong>, el mundo cambió y la vida se reorganizó por completo.
-          </p>
-        </div>
-      </div>
-    </SlideFrame>
-  );
-}
-
 export function Slide4CurveIntro() {
   const titleWords = ["La", "curva", "exponencial"] as const;
 
@@ -1170,82 +1139,6 @@ export function Slide4Curve({ curveMilestoneIndex = 0 }: { curveMilestoneIndex?:
           <h2 className="text-[3.9rem] font-display font-semibold leading-none tracking-[-0.075em]">La curva exponencial.</h2>
         </div>
         <CurveChart milestoneIndex={curveMilestoneIndex} />
-      </div>
-    </SlideFrame>
-  );
-}
-
-export type WaterFillStage = "dry" | "rising" | "filled";
-
-export function Slide4WaterRise({
-  waterFillStage = "dry",
-  onWaterFillComplete,
-}: {
-  waterFillStage?: WaterFillStage;
-  onWaterFillComplete?: () => void;
-}) {
-  const reduceMotion = useReducedMotion();
-  const isRising = waterFillStage === "rising";
-  const isFilled = waterFillStage === "filled";
-
-  return (
-    <SlideFrame fullBleed>
-      <div className="relative isolate h-full [container-type:size]">
-        {waterFillStage !== "dry" && (
-          <motion.div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            initial={reduceMotion ? false : { y: "102%" }}
-            animate={{ y: "-15%" }}
-            transition={{ duration: reduceMotion ? 0 : 2.6, ease: [0.38, 0.12, 0.48, 0.92] }}
-            onAnimationComplete={onWaterFillComplete}
-          >
-            <motion.svg
-              viewBox="0 0 240 28"
-              preserveAspectRatio="none"
-              className="absolute top-0 left-0 h-[12cqh] w-[200%] text-[#48cfc8]"
-              animate={isRising && !reduceMotion ? { x: ["-50%", "0%"] } : undefined}
-              transition={{ duration: 3.4, ease: "linear", repeat: Infinity }}
-            >
-              <path fill="currentColor" d="M0 9 c20 0 20 7 40 7 s20 -12 40 -12 s20 5 40 5 c20 0 20 7 40 7 s20 -12 40 -12 s20 5 40 5 V28 H0 Z" />
-            </motion.svg>
-            <motion.svg
-              viewBox="0 0 240 28"
-              preserveAspectRatio="none"
-              className="absolute top-0 left-0 h-[12cqh] w-[200%] text-[#127586]"
-              animate={isRising && !reduceMotion ? { x: ["0%", "-50%"] } : undefined}
-              transition={{ duration: 4.2, ease: "linear", repeat: Infinity }}
-            >
-              <path fill="currentColor" d="M0 17 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 V28 H0 Z" />
-              <path fill="none" stroke="#82f5de" strokeOpacity="0.7" strokeWidth="0.5" d="M0 17 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4 c20 0 20 -9 40 -9 s20 13 40 13 s20 -4 40 -4" />
-            </motion.svg>
-            <div className="absolute inset-x-0 top-[calc(12cqh-1px)] bottom-[-16cqh] bg-linear-to-b from-[#127586] via-[#094054] to-[#041c2d]" />
-            <div className="absolute inset-x-0 top-[12cqh] bottom-[-16cqh] bg-[radial-gradient(ellipse_at_50%_0%,rgba(114,255,226,0.22),transparent_65%)]" />
-          </motion.div>
-        )}
-
-        <div className="relative grid h-full place-items-center px-[7cqw] text-center">
-          {isFilled ? (
-            <motion.h2
-              key="filled"
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ease: "easeOut", duration: reduceMotion ? 0 : 0.55 }}
-              className="max-w-[19ch] text-balance font-display text-[min(7.4cqw,13cqh)] font-semibold leading-[0.96] tracking-[-0.07em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.35)]"
-            >
-              “Fue como darse cuenta de que <span className="text-[#a4f6df]">el agua ya te llega al pecho.</span>”
-            </motion.h2>
-          ) : (
-            <motion.h2
-              key="opening"
-              animate={{ opacity: isRising ? 0 : 1 }}
-              transition={{ delay: isRising && !reduceMotion ? 0.85 : 0, duration: reduceMotion ? 0 : 0.45 }}
-              className="max-w-[17ch] font-display text-[min(10cqw,18cqh)] font-semibold leading-[0.92] tracking-[-0.075em]"
-            >
-              No fue como un <span className="whitespace-nowrap text-[#70efaf]">light switch</span>
-            </motion.h2>
-          )}
-        </div>
       </div>
     </SlideFrame>
   );
@@ -1329,67 +1222,6 @@ export function Slide4AgentDomains() {
   );
 }
 
-export function Slide4MexicoAiAdoption() {
-  const reduceMotion = useReducedMotion();
-  const ease = [0.16, 1, 0.3, 1] as const;
-  const consolidatedAdoption = 13;
-
-  return (
-    <SlideFrame atmosphere="flat" className="!bg-[#181a1e]">
-      <div className="flex h-full min-h-0 flex-col gap-5">
-        <h2 className="font-display text-[clamp(2rem,4.4vw,3.5rem)] font-semibold leading-none tracking-[-0.075em]">
-          Agentes de IA en la operación
-        </h2>
-
-        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center overflow-hidden rounded-[2rem] border border-white/10 bg-[#0e1217]/50 px-8 py-6 shadow-2xl backdrop-blur-md">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.025)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.025)_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_85%)]" />
-
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, ease }}
-            className="relative whitespace-nowrap font-display text-[clamp(3.25rem,10vw,9.5rem)] font-bold leading-[0.9] tracking-[-0.085em] text-white"
-          >
-            <span className="text-[#00d681]">{consolidatedAdoption}</span>%
-          </motion.p>
-
-          <div aria-hidden className="relative mt-[clamp(1rem,4vh,2.25rem)] h-[clamp(0.75rem,3vh,1.75rem)] w-full max-w-[42rem] rounded-full border border-white/10 bg-white/[0.06]">
-            <motion.div
-              initial={reduceMotion ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ duration: 0.65, delay: reduceMotion ? 0 : 0.35, ease }}
-              className="h-full origin-left rounded-full bg-gradient-to-r from-[#008a52] to-[#00d681] shadow-[0_0_24px_rgba(0,214,129,0.24)]"
-              style={{ width: `${consolidatedAdoption}%` }}
-            />
-          </div>
-
-          <motion.p
-            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: reduceMotion ? 0 : 0.42, ease }}
-            className="relative mt-[clamp(1rem,4vh,2.25rem)] max-w-[38rem] text-center text-[clamp(1.125rem,2.6vw,2rem)] font-medium leading-snug tracking-[-0.035em] text-white/78"
-          >
-            de los encuestados en México reportó que su empresa ya{" "}
-            <strong className="font-semibold text-[#00d681]">integra agentes de IA</strong>.
-          </motion.p>
-        </div>
-
-        <p className="font-mono text-xs tracking-wide text-white/55">
-          Work:InProgress 2026 · IDC y Provokers para Google Workspace · México, n = 650
-        </p>
-      </div>
-    </SlideFrame>
-  );
-}
-
-export function Slide4AgentWorkflow() {
-  return (
-    <SlideFrame fullBleed>
-      <AgentTerminalDemo />
-    </SlideFrame>
-  );
-}
-
 export function Slide6EntrenaIntro() {
   const titleWords = ["¿Cómo", "se", "entrena", "la", "IA?"] as const;
 
@@ -1461,9 +1293,7 @@ const muskAlgorithmSteps = [
 export const MUSK_ALGORITHM_STEP_COUNT = muskAlgorithmSteps.length;
 
 export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: number }) {
-  const reduceMotion = useReducedMotion();
   const revealedCount = muskStepIndex;
-  const allStepsRevealed = revealedCount === MUSK_ALGORITHM_STEP_COUNT;
 
   return (
     <SlideFrame atmosphere="flat" className="!bg-[#181a1e]">
@@ -1481,8 +1311,6 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
           {muskAlgorithmSteps.map((step, index) => {
             const isVisible = index < revealedCount;
             const isLatest = index === revealedCount - 1;
-            const hasAiSticker = allStepsRevealed && index >= MUSK_ALGORITHM_STEP_COUNT - 3;
-            const isHighlighted = isLatest || hasAiSticker;
 
             return (
               <li key={step} className="relative">
@@ -1496,7 +1324,7 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   className={`flex items-baseline gap-6 rounded-[1.75rem] border px-8 py-6 transition-colors duration-500 ${
                     isVisible
-                      ? isHighlighted
+                      ? isLatest
                         ? "border-[#00b86b]/45 bg-[#00b86b]/10"
                         : "border-white/10 bg-white/[0.04]"
                       : "pointer-events-none border-transparent bg-transparent"
@@ -1505,7 +1333,7 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                 >
                   <span
                     className={`font-mono text-[1.35rem] font-bold tracking-[0.12em] transition-colors duration-500 ${
-                      isVisible ? (isHighlighted ? "text-[#00ff87]" : "text-white/35") : "text-transparent"
+                      isVisible ? (isLatest ? "text-[#00ff87]" : "text-white/35") : "text-transparent"
                     }`}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -1517,20 +1345,6 @@ export function Slide5MuskAlgorithm({ muskStepIndex = 0 }: { muskStepIndex?: num
                   >
                     {step}
                   </p>
-                  {hasAiSticker && (
-                    <motion.span
-                      initial={reduceMotion ? false : { opacity: 0, scale: 0.82, y: 5, rotate: 3 }}
-                      animate={{ opacity: 1, scale: 1, y: 0, rotate: -5 }}
-                      transition={{
-                        duration: reduceMotion ? 0 : 0.35,
-                        delay: reduceMotion ? 0 : 0.48 + (index - (MUSK_ALGORITHM_STEP_COUNT - 3)) * 0.07,
-                        ease: [0.16, 1, 0.3, 1],
-                      }}
-                      className="ml-auto shrink-0 self-center rounded-lg bg-[#00d681] px-4 py-1.5 font-mono text-lg font-black tracking-wider text-[#0a0f0c] shadow-[0_0_18px_rgba(0,214,129,0.2)]"
-                    >
-                      AI
-                    </motion.span>
-                  )}
                 </motion.div>
               </li>
             );
@@ -1723,7 +1537,7 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
               </li>
               <li className="flex items-center gap-3">
                 <BulletIcon color="text-cyan-400" />
-                <span className={bulletText}>Aprendizaje supervisado y autojuego</span>
+                <span className={bulletText}>Aprendizaje Supervisado</span>
               </li>
               <li className="flex items-center gap-3">
                 <BulletIcon color="text-cyan-400" />
@@ -1732,13 +1546,13 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
             </ul>
           </div>
 
-          {/* AlphaGo Zero */}
+          {/* AlphaZero — black until reveal */}
           {!isAlphaZeroRevealed ? (
             <button
               type="button"
               onClick={onRevealAlphaZero}
               className="h-full min-h-0 rounded-[2rem] bg-[#070908] cursor-pointer border-0 p-0"
-              aria-label="Revelar AlphaGo Zero"
+              aria-label="Revelar AlphaZero"
             />
           ) : (
             <motion.div
@@ -1747,7 +1561,7 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
               transition={{ duration: 0.5, ease: "easeOut" }}
               className={`${cardShell} border-fuchsia-500/20 bg-[#181122]/50 shadow-[0_0_50px_rgba(217,70,239,0.05)]`}
             >
-              <h3 className="shrink-0 text-3xl font-display font-bold text-white tracking-tight">AlphaGo Zero</h3>
+              <h3 className="shrink-0 text-3xl font-display font-bold text-white tracking-tight">AlphaZero</h3>
 
               <div className={`${visualShell} border border-fuchsia-500/10 bg-[#0d0717]/60`}>
                 <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(217,70,239,0.06),transparent_65%)] pointer-events-none" />
@@ -1806,202 +1620,12 @@ export function Slide6Paradox({ isAlphaZeroRevealed = false, onRevealAlphaZero }
   );
 }
 
-export function Slide6SelfPlayResult() {
-  const reduceMotion = useReducedMotion();
-  const ease = [0.16, 1, 0.3, 1] as const;
-
-  return (
-    <SlideFrame>
-      <div className="flex h-full min-h-0 flex-col gap-5">
-        <h2 className="shrink-0 font-display text-[clamp(2rem,4.2vw,3.2rem)] font-semibold leading-none tracking-[-0.075em]">
-          Tres días de autojuego
-        </h2>
-
-        <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-[clamp(1.25rem,5vh,3.5rem)] overflow-hidden rounded-[2rem] border border-white/10 bg-[#0e1217]/50 px-5 py-6 shadow-2xl backdrop-blur-md">
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_38%_50%,rgba(217,70,239,0.12),transparent_65%)]" />
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: reduceMotion ? 0 : 0.18, duration: reduceMotion ? 0 : 0.68, ease }}
-            className="relative grid w-full max-w-[50rem] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] grid-rows-[auto_auto] items-center justify-items-center gap-x-2 gap-y-5 text-center sm:gap-x-6"
-          >
-            <p className="font-display text-[clamp(4rem,15vw,14rem)] font-bold leading-[0.82] tracking-[-0.085em] text-fuchsia-300">100</p>
-            <span aria-hidden className="font-display text-[clamp(2.5rem,7vw,6rem)] leading-none text-white/35">–</span>
-            <p className="font-display text-[clamp(4rem,15vw,14rem)] font-bold leading-[0.82] tracking-[-0.085em] text-white">0</p>
-            <p className="font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-fuchsia-200">AlphaGo Zero</p>
-            <p className="col-start-3 font-mono text-[clamp(0.7rem,1.9vw,1.35rem)] font-semibold uppercase tracking-wide text-cyan-100">AlphaGo</p>
-          </motion.div>
-        </div>
-      </div>
-    </SlideFrame>
-  );
-}
-
-export function Slide6HumanFeedback({
-  isHumanFeedbackRevealed = false,
-}: {
-  isHumanFeedbackRevealed?: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-  const ease = [0.16, 1, 0.3, 1] as const;
-  const revealTransition = { duration: reduceMotion ? 0 : 0.48, ease };
-
-  return (
-    <SlideFrame atmosphere="minimal" fullBleed>
-      <div className="relative flex h-full min-h-0 flex-col justify-center gap-[clamp(1.25rem,4.5vh,4rem)] overflow-hidden px-[clamp(1.5rem,8vw,10rem)] py-8">
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_60%,rgba(0,184,107,0.14),transparent_58%)]" />
-
-        <header className="relative">
-          <p className="mb-4 font-mono text-xs font-semibold uppercase tracking-[0.22em] text-[#00d681]">RLHF</p>
-          <h2 className="font-display text-[clamp(2.5rem,7vw,8rem)] font-semibold leading-[0.95] tracking-[-0.075em] text-[#f7f8f3]">
-            «¿Dónde está mi pedido?»
-          </h2>
-        </header>
-
-        <div className="relative grid grid-cols-2 gap-[clamp(1rem,5vw,6rem)] border-y border-white/15 py-[clamp(1rem,3.75vh,3rem)]">
-          <motion.div
-            animate={{ opacity: isHumanFeedbackRevealed ? 0.37 : 1 }}
-            transition={revealTransition}
-            className="flex min-w-0 flex-col gap-3"
-          >
-            <p className="font-mono text-[clamp(0.8rem,1.35vw,1.25rem)] font-semibold tracking-wider text-white/55">A</p>
-            <p className="max-w-[22ch] font-display text-[clamp(1.25rem,3.3vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.05em]">
-              Su solicitud está en proceso.
-            </p>
-          </motion.div>
-
-          <motion.div
-            animate={{ color: isHumanFeedbackRevealed ? "#66e5a4" : "#f7f8f3" }}
-            transition={revealTransition}
-            className="flex min-w-0 flex-col gap-3"
-          >
-            <p className={`font-mono text-[clamp(0.8rem,1.35vw,1.25rem)] font-semibold tracking-wider ${isHumanFeedbackRevealed ? "text-[#66e5a4]" : "text-white/55"}`}>B</p>
-            <p className="max-w-[22ch] font-display text-[clamp(1.25rem,3.3vw,3.5rem)] font-medium leading-[1.1] tracking-[-0.05em]">
-              Tu pedido llega mañana. Te aviso en cuanto salga.
-            </p>
-          </motion.div>
-        </div>
-
-        <div className="relative min-h-[2.8em] font-display text-[clamp(1.2rem,2.7vw,3rem)] font-semibold leading-tight tracking-[-0.04em]">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.p
-              key={isHumanFeedbackRevealed ? "lesson" : "question"}
-              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduceMotion ? 0 : -6, transition: { duration: reduceMotion ? 0 : 0.15 } }}
-              transition={revealTransition}
-              className={isHumanFeedbackRevealed ? "text-white" : "text-white/65"}
-            >
-              {isHumanFeedbackRevealed ? (
-                <>Así aprende la IA <span className="text-[#66e5a4]">qué respuestas preferimos.</span></>
-              ) : (
-                "Dos respuestas de la IA. ¿Cuál enviarías?"
-              )}
-            </motion.p>
-          </AnimatePresence>
-        </div>
-      </div>
-    </SlideFrame>
-  );
-}
-
 interface StackTransitionSlideProps {
   isFalsoStackTitleRevealed?: boolean;
   isStackTransitioning?: boolean;
 }
 
 const STACK_TITLE_EASE = [0.16, 1, 0.3, 1] as const;
-
-function StackQuestionTitle({
-  showRelevanceQuestion,
-  markerActive,
-  animate = true,
-}: {
-  showRelevanceQuestion: boolean;
-  markerActive: boolean;
-  animate?: boolean;
-}) {
-  const reduceMotion = useReducedMotion();
-  const shouldAnimate = animate && !reduceMotion;
-
-  return (
-    <motion.h2
-      initial={shouldAnimate ? { opacity: 0, y: 22, filter: "blur(10px)" } : false}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={shouldAnimate ? { opacity: 0, y: -14, filter: "blur(8px)", transition: { duration: 0.24 } } : undefined}
-      transition={{ duration: shouldAnimate ? 0.52 : 0, ease: STACK_TITLE_EASE }}
-      className="text-center font-display text-[clamp(2.8rem,7.5vw,8.5rem)] font-semibold leading-[0.94] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]"
-    >
-      {showRelevanceQuestion ? (
-        <>
-          <span className="block">Lo que sigue</span>{" "}
-          <span className="block">
-            en{" "}
-            <span className="relative inline-block">
-              <StackTitleMarker animate={shouldAnimate} />
-              <span className="relative">tus manos</span>
-            </span>
-          </span>
-        </>
-      ) : (
-        <>
-          <span className="block">¿Y si la IA puede</span>{" "}
-          <span className="block">
-            hacer{" "}
-            <span className="relative inline-block">
-              <StackTitleMarker active={markerActive} animate={shouldAnimate} />
-              <span className="relative">mi trabajo</span>
-            </span>?
-          </span>
-        </>
-      )}
-    </motion.h2>
-  );
-}
-
-const improvementStages = [
-  { title: "IA más inteligente", detail: "Modelos con mayor razonamiento" },
-  { title: "Mejor ingeniería", detail: "La IA ayuda a optimizar el código" },
-  { title: "Entrenamiento veloz", detail: "Nuevas arquitecturas aceleran el entrenamiento" },
-] as const;
-
-export function Slide6ImprovementLoop() {
-  const [activeStage, setActiveStage] = useState(0);
-
-  return (
-    <SlideFrame fullBleed atmosphere="flat" className="bg-[#050b09]">
-      <div className="h-full [container-type:size]">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_73%_47%,#12382b_0%,#081912_33%,#050b09_68%)] opacity-85" />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[linear-gradient(rgba(174,255,215,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(174,255,215,0.045)_1px,transparent_1px)] bg-[size:6cqw_6cqw] [mask-image:radial-gradient(ellipse_at_75%_50%,black,transparent_73%)]" />
-
-        <div className="relative mx-auto grid h-full w-[90cqw] content-center gap-y-[2.1cqh] py-[4cqh] @min-[850px]:grid-cols-[minmax(0,0.86fr)_minmax(0,1.14fr)] @min-[850px]:grid-rows-[auto_auto] @min-[850px]:gap-y-[5cqh]">
-          <h2 className="relative z-10 font-display font-semibold leading-[0.9] tracking-[-0.075em] @min-[850px]:self-end">
-            <span className="mb-[1.6cqh] block font-mono text-[min(2.4cqw,3.2cqh)] leading-none font-semibold tracking-[0.2em] text-[#9af6c7] uppercase @min-[850px]:mb-[2.6cqh] @min-[850px]:text-[min(1.55cqw,3cqh)]">El bucle:</span>
-            <span className="block max-w-[13ch] text-[min(8.5cqw,11cqh)] text-[#f1fff6] @min-[850px]:text-[min(6.25cqw,12.5cqh)]">Explosión de inteligencia</span>
-          </h2>
-
-          <div className="relative h-[min(46cqh,66cqw)] min-w-0 @min-[850px]:col-start-2 @min-[850px]:row-span-2 @min-[850px]:row-start-1 @min-[850px]:h-[88cqh] @min-[850px]:self-center">
-            <ImprovementLoopVisual onStageChange={setActiveStage} />
-          </div>
-
-          <ol className="relative z-10 grid grid-cols-3 gap-[1.5cqw] @min-[850px]:col-start-1 @min-[850px]:row-start-2 @min-[850px]:grid-cols-1 @min-[850px]:gap-[0.8cqh] @min-[850px]:pr-[2cqw]">
-            {improvementStages.map(({ title, detail }, index) => (
-              <li
-                key={title}
-                data-active={activeStage === index}
-                className="group min-w-0 border-t border-white/15 px-[0.8cqw] pt-[1.5cqh] transition-colors duration-700 motion-reduce:transition-none data-[active=true]:border-[#86f6c4]/90 data-[active=true]:bg-[#86f6c4]/8 @min-[850px]:border-t-0 @min-[850px]:border-l-2 @min-[850px]:px-[1.5cqw] @min-[850px]:py-[1.12cqh]"
-              >
-                <h3 className="font-display text-[min(3.25cqw,4.1cqh)] leading-tight font-semibold tracking-[-0.045em] text-[#ebf9f0] transition-colors duration-700 group-data-[active=true]:text-[#a8ffd1] motion-reduce:transition-none @min-[850px]:text-[min(2.3cqw,4.6cqh)]">{title}</h3>
-                <p className="mt-[0.4cqh] text-[min(2.15cqw,2.8cqh)] leading-snug text-[#b4c8bd] @min-[850px]:text-[min(1.52cqw,3cqh)]">{detail}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </SlideFrame>
-  );
-}
 
 export function Slide7Trap({
   isFalsoStackTitleRevealed = false,
@@ -2047,6 +1671,11 @@ export function Slide7Trap({
     { Icon: XaiDark, label: "xAI", positionClassName: "left-[22%] top-[20%]", rotateClassName: "-rotate-6", iconClassName: "h-9 w-9", tileClassName: "p-4", floatDuration: "7s", floatDelay: "-0.8s", floatVariant: "alt", appearIndex: 3 },
     { Icon: Cohere, label: "Cohere", positionClassName: "right-[26%] bottom-[4%]", rotateClassName: "rotate-12", iconClassName: "h-9 w-9", tileClassName: "p-4", floatDuration: "7.6s", floatDelay: "-3.6s", floatVariant: "alt", appearIndex: 11 },
   ];
+
+  const titleWordTransition = {
+    duration: 1.05,
+    ease: STACK_TITLE_EASE,
+  } as const;
 
   return (
     <SlideFrame atmosphere="flat" fullBleed>
@@ -2136,17 +1765,58 @@ export function Slide7Trap({
             ))}
           </div>
 
-          {isFalsoStackTitleRevealed && (
-            <div className="relative z-10">
-              <AnimatePresence mode="wait">
-                <StackQuestionTitle
-                  key={isStackTransitioning ? "relevance" : "replacement"}
-                  showRelevanceQuestion={isStackTransitioning}
-                  markerActive={markerActive}
-                />
-              </AnimatePresence>
+          {isFalsoStackTitleRevealed ? (
+            <div className="relative z-10 flex items-center justify-center px-8">
+              <h2 className="flex items-baseline gap-[0.18em] text-[8.5rem] font-display font-semibold leading-[0.9] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+                <motion.span
+                  initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ ...titleWordTransition, delay: 0.08 }}
+                >
+                  El
+                </motion.span>
+                <span
+                  className="relative inline-flex justify-center overflow-hidden whitespace-nowrap transition-[width] duration-[900ms] ease-[cubic-bezier(0.16,1,0.3,1)]"
+                  style={{ width: isStackTransitioning ? "4.75em" : "2.45em" }}
+                >
+                  <StackTitleMarker active={markerActive} />
+                  {isStackTransitioning ? (
+                    <RotatingText
+                      texts={["verdadero"]}
+                      auto={false}
+                      loop={false}
+                      splitBy="characters"
+                      staggerDuration={0.014}
+                      staggerFrom="center"
+                      mainClassName="relative inline-flex justify-center overflow-hidden"
+                      splitLevelClassName="inline-flex"
+                      elementLevelClassName="will-change-transform"
+                      transition={{ type: "spring", damping: 28, stiffness: 320, mass: 0.45 }}
+                      initial={{ y: "78%", opacity: 0, filter: "blur(8px)" }}
+                      animate={{ y: 0, opacity: 1, filter: "blur(0px)" }}
+                      exit={{ y: "-78%", opacity: 0, filter: "blur(8px)" }}
+                    />
+                  ) : (
+                    <motion.span
+                      className="relative"
+                      initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
+                      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                      transition={{ ...titleWordTransition, delay: 0.28 }}
+                    >
+                      falso
+                    </motion.span>
+                  )}
+                </span>
+                <motion.span
+                  initial={{ opacity: 0, y: 28, filter: "blur(14px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ ...titleWordTransition, delay: 0.48 }}
+                >
+                  stack
+                </motion.span>
+              </h2>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </SlideFrame>
@@ -2154,6 +1824,16 @@ export function Slide7Trap({
 }
 
 export function Slide8Pivot() {
+  const [showHabilidades, setShowHabilidades] = useState(false);
+
+  useEffect(() => {
+    const habilidadesTimer = window.setTimeout(() => setShowHabilidades(true), 80);
+
+    return () => {
+      window.clearTimeout(habilidadesTimer);
+    };
+  }, []);
+
   return (
     <SlideFrame atmosphere="flat" fullBleed>
       <div className="relative h-full min-h-0">
@@ -2174,7 +1854,29 @@ export function Slide8Pivot() {
         </div>
 
         <div className="relative z-10 flex h-full min-h-0 flex-col items-center justify-center px-14 py-10">
-          <StackQuestionTitle showRelevanceQuestion markerActive animate={false} />
+          <div className="flex flex-col items-center text-center">
+            <h2 className="flex items-baseline gap-[0.18em] text-[8.5rem] font-display font-semibold leading-[0.9] tracking-[-0.075em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.65)]">
+              <span>El</span>
+              <span className="relative inline-flex w-[4.75em] justify-center whitespace-nowrap">
+                <StackTitleMarker animate={false} />
+                <span className="relative">verdadero</span>
+              </span>
+              <span>stack</span>
+            </h2>
+
+            <div
+              className={`grid transition-[grid-template-rows,margin-top,opacity,transform,filter] duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[grid-template-rows,transform,opacity] ${
+                showHabilidades ? "mt-10 translate-y-0 opacity-100 blur-0" : "mt-0 translate-y-4 opacity-0 blur-sm"
+              }`}
+              style={{ gridTemplateRows: showHabilidades ? "1fr" : "0fr" }}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <p className="whitespace-nowrap font-mono text-[2.35rem] font-bold uppercase leading-none text-[#00b86b] drop-shadow-[0_6px_24px_rgba(0,0,0,0.55)]">
+                  habilidades humanas
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </SlideFrame>
@@ -2488,8 +2190,8 @@ export function Slide13Outro({
   hideCollectiveLogo?: boolean;
 }) {
   return (
-    <SlideFrame tone="dark" atmosphere="animated" fullBleed>
-      <div className="relative h-full w-full min-h-0 [container-type:size]">
+    <SlideFrame tone="dark" atmosphere="animated">
+      <div className="relative h-full w-full min-h-0">
         <AnimatePresence mode="wait">
           {!isOutroCollapsed ? (
             <motion.div
@@ -2502,7 +2204,7 @@ export function Slide13Outro({
                 filter: "blur(16px)",
                 transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] } 
               }}
-              className="absolute inset-0 flex h-full min-h-0 items-center justify-center px-14 py-10 text-center"
+              className="absolute inset-0 flex h-full min-h-0 items-center justify-center text-center"
             >
               <div className="mx-auto max-w-[94rem] px-6">
                 <h2 className="animate-subtitle-fade-in text-[6.9rem] font-display font-semibold leading-[0.98] tracking-[-0.075em] text-[#f7f8f3]">
@@ -2538,7 +2240,7 @@ export function Slide13Outro({
                   ease: [0.16, 1, 0.3, 1]
                 } 
               }}
-              className={`absolute inset-0 flex h-full min-h-0 flex-col items-center px-[4cqw] py-[6cqh] text-center ${
+              className={`absolute inset-0 flex h-full min-h-0 flex-col items-center text-center px-14 py-16 ${
                 hideCollectiveLogo ? "justify-center gap-10" : "justify-between"
               }`}
             >
@@ -2547,18 +2249,18 @@ export function Slide13Outro({
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display text-[min(6cqw,12cqh,5.5rem)] font-semibold leading-none tracking-[-0.065em] text-[#f7f8f3]"
+                className="text-[5.5rem] font-display font-semibold leading-none tracking-[-0.065em] text-[#f7f8f3]"
               >
                 ¡Gracias!
               </motion.h2>
 
               {!hideCollectiveLogo ? (
-                <div className="flex min-h-0 flex-1 items-center justify-center">
+                <div className="flex min-h-0 flex-1 items-center justify-center px-8">
                   <motion.div
                     initial={{ opacity: 0, scale: 0.85 }}
                     animate={{ opacity: 0.95, scale: 1 }}
                     transition={{ duration: 0.85, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-                    className="w-[70cqw]"
+                    className="w-full max-w-[38rem]"
                   >
                     <Image
                       src="/assets/collective-logo-white.png"
@@ -2579,79 +2281,22 @@ export function Slide13Outro({
                 transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
                 className="flex flex-col items-center gap-3"
               >
-                <p className="font-mono text-[min(3cqw,5cqh,1.875rem)] font-bold uppercase tracking-[0.22em] text-white">
+                <p className="font-mono text-[1.875rem] font-bold uppercase tracking-[0.22em] text-white">
                   Javier Rivero
                 </p>
                 <a
                   href="http://javierivero.com"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="whitespace-nowrap font-display text-[7.65cqw] font-bold leading-none tracking-[-0.055em] text-[#70efaf] transition-colors duration-300 hover:text-white focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#70efaf]"
+                  className="font-mono text-[1.5rem] font-medium tracking-[0.18em] text-[#00b86b] transition-colors duration-300 hover:text-[#00ff87]"
                   data-no-advance
                 >
-                  javierivero.com
+                  http://javierivero.com
                 </a>
               </motion.div>
             </motion.div>
           )}
         </AnimatePresence>
-      </div>
-    </SlideFrame>
-  );
-}
-
-export function Slide14CourseOffer() {
-  const catalogUrl = "collectiveacademy.com/cursos-y-bootcamps";
-
-  return (
-    <SlideFrame atmosphere="flat" fullBleed>
-      <div className="h-full [container-type:size]">
-        <div className="mx-auto grid h-full max-w-[180cqh] grid-rows-[minmax(0,1fr)_auto] gap-[3cqh] px-[4cqw] py-[5cqh]">
-          <div className="grid min-h-0 grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] gap-[2cqw]">
-            <div className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] place-items-center gap-[2cqh] rounded-[3cqh] bg-[#f7f8f3] px-[2cqw] py-[3.5cqh] text-[#0a0f0c]">
-              <p className="text-center font-display text-[min(3.1cqw,6cqh)] font-semibold leading-none tracking-tight">
-                Conoce nuestra oferta
-              </p>
-              <div className="w-[min(34cqw,47cqh)] max-w-full rounded-[1.5cqh] bg-white p-[1.5cqh]">
-                <Image
-                  src="/assets/collective-courses-qr.png"
-                  alt="QR al catálogo de cursos"
-                  width={546}
-                  height={550}
-                  className="h-auto w-full"
-                  unoptimized
-                />
-              </div>
-              <a
-                href={`https://${catalogUrl}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-no-advance
-                className="text-center font-mono text-[min(1.5cqw,2.8cqh)] font-semibold text-[#075f38] underline decoration-[#075f38]/40 underline-offset-[0.5cqh]"
-              >
-                {catalogUrl}
-              </a>
-            </div>
-
-            <div className="flex min-h-0 flex-col items-start justify-center gap-[3.5cqh] rounded-[3cqh] border border-white/10 bg-[#131c17] px-[4cqw] py-[4cqh]">
-              <h2 className="font-display text-[min(6.3cqw,12cqh)] font-semibold leading-[0.95] tracking-[-0.075em]">
-                Invierte en tu desarrollo.
-              </h2>
-              <p className="max-w-[29ch] text-[min(2.4cqw,4.5cqh)] leading-snug text-[#e1e9e3]">
-                Explora nuestra oferta de cursos y bootcamps y desarrolla las habilidades que te llevarán al siguiente nivel.
-              </p>
-              <p className="rounded-full border border-[#70efaf]/50 bg-[#70efaf]/10 px-[1.75cqw] py-[1.2cqh] font-display text-[min(2.1cqw,4.1cqh)] font-semibold leading-tight text-[#a4f6cb]">
-                30% de descuento
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-[2cqw] rounded-[2.5cqh] bg-[#a4f6cb] px-[3cqw] py-[2cqh] text-[#0a0f0c]">
-            <p className="font-display text-[min(2.15cqw,4cqh)] font-semibold leading-tight">Cupón 30% OFF</p>
-            <p className="rounded-[1.2cqh] bg-[#0a0f0c] px-[2cqw] py-[0.9cqh] font-mono text-[min(3.2cqw,5.8cqh)] font-bold leading-tight tracking-wide text-[#a4f6cb]">SAMSARA30</p>
-            <p className="text-right text-[min(1.55cqw,2.9cqh)] font-medium leading-tight">Vigente hasta el Junio 2026. No acumulable</p>
-          </div>
-        </div>
       </div>
     </SlideFrame>
   );
